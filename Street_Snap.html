@@ -122,6 +122,11 @@ header button{min-height:38px;padding:6px 13px;font-size:14px}
 .plist{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px;width:100%;text-align:left}
 .plist li{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;background:var(--soft);font-weight:500;animation:pop .35s}
 .av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;flex:none}
+.vstack{display:flex;align-items:center;min-height:30px;margin-left:auto}
+.vstack .av{width:30px;height:30px;border:2px solid var(--card);margin-left:-8px;animation:pop .35s both}
+.vstack .av:first-child{margin-left:0}
+.vstack b{margin-left:8px;font-weight:900;color:var(--hot);font-size:18px}
+.quota{background:var(--hot);color:#fff;border-radius:99px;padding:6px 14px;font-weight:800;font-size:14px;white-space:nowrap}
 .plist .tag{margin-left:auto;font-size:12px;font-weight:700;color:var(--mute)}
 .plist li.off{opacity:.5}
 .set{display:grid;gap:20px}
@@ -165,7 +170,7 @@ details.key summary{font-weight:700;cursor:pointer}
         <fieldset><legend>Cities</legend><div class="grid2" id="regions"></div>
           <div class="trio" style="margin-top:10px">
             <label>Which cities<select name="top"><option value="120">All 120</option><option value="60">Top 60</option><option value="30">Top 30</option><option value="10">Top 10</option></select></label>
-            <label>Spawn spread<select name="spread"><option value="1500">Downtown (1.5 km)</option><option value="4000">City (4 km)</option><option value="8000">Whole metro (8 km)</option></select></label>
+            <label>Spawn spread<select name="spread"><option value="1609">Downtown (1 mile)</option><option value="4023">City (2.5 miles)</option><option value="8047">Whole metro (5 miles)</option></select></label>
           </div>
           <label class="ck" style="margin-top:8px"><input type="checkbox" name="same"> Everyone gets the same city each round</label>
           <label class="ck"><input type="checkbox" name="mystery"> Mystery mode: hide the city name until the reveal</label>
@@ -253,6 +258,7 @@ details.key summary{font-weight:700;cursor:pointer}
   <div class="hud">
     <div class="prompt"><small id="pRound"></small><span id="pText"></span></div>
     <div class="mini" id="who"></div>
+    <span class="quota" id="quota"></span>
     <button id="ext" title="Add 30 seconds for everyone">+0:30</button>
     <div class="timer" id="pTimer">--:--</div>
   </div>
@@ -624,11 +630,11 @@ let myId=ss.get('ss-id');if(!myId){myId=rid(10);ss.set('ss-id',myId)}
 let myName='',isHost=false,peer=null,hostConn=null,S=null,H=null;
 const conns=new Map();
 const G={};const mine={};
-const DEFAULTS={preset:'classic',...PRESETS.classic.v,regions:Object.keys(REGIONS),top:120,same:true,mystery:false,spread:4000,std:STD.map((_,i)=>i),pp:true,myprompts:'',places:'',key:''};
+const DEFAULTS={preset:'classic',...PRESETS.classic.v,regions:Object.keys(REGIONS),top:120,same:true,mystery:false,spread:4023,std:STD.map((_,i)=>i),pp:true,myprompts:'',places:'',key:''};
 
 /* ---------- Host logic ---------- */
 function newHost(code){
-  let saved={};try{saved=JSON.parse(ls.get('ss-settings4')||'{}')}catch(e){}
+  let saved={};try{saved=JSON.parse(ls.get('ss-settings5')||'{}')}catch(e){}
   return {code,phase:'lobby',round:0,settings:{...DEFAULTS,...saved},players:new Map(),prompt:'',pwin:0,locs:{},deadline:null,timer:null,
     pitches:new Map(),pready:new Set(),ballot:[],pvotes:new Map(),subs:new Map(),ready:new Set(),locked:new Set(),shots:new Map(),votes:new Map(),saves:new Map(),items:[],results:null,history:[],bagP:[],bagC:[]};
 }
@@ -636,6 +642,7 @@ function pub(){
   const lim=+H.settings.saves;
   return {code:H.code,host:myId,phase:H.phase,round:H.round,total:H.settings.rounds,settings:H.settings,prompt:H.prompt,pwin:H.pwin,locs:H.locs,
     ballot:H.phase==='pvote'?H.ballot.map(b=>({id:b.id,text:b.text,src:b.src})):null,
+    live:H.phase==='pvote'?Object.fromEntries(H.pvotes):H.phase==='vote'?Object.fromEntries(H.votes):null,
     remain:H.deadline?Math.max(0,H.deadline-Date.now()):null,results:H.results,history:H.phase==='final'?H.history:null,
     players:[...H.players.values()].map(p=>({id:p.id,name:p.name,score:p.score,on:p.on,pitched:H.pready.has(p.id),pvoted:H.pvotes.has(p.id),
       n:H.shots.get(p.id)||0,ready:H.ready.has(p.id),locked:H.locked.has(p.id),voted:H.votes.has(p.id),savesLeft:lim>=99?99:Math.max(0,lim-(H.saves.get(p.id)||0))}))};
@@ -804,7 +811,7 @@ function applyState(s){
   if(!s||typeof s!=='object')return;
   const key=s.phase+':'+s.round,prev=S&&S.phase;
   S=s;deadline=s.remain==null?null:performance.now()+s.remain;
-  if(key!==lastKey){lastKey=key;myVote=null;cue={};phaseStartRemain=s.remain||0;onPhase(s.phase,prev)}
+  if(key!==lastKey){lastKey=key;myVote=null;liveTotal=0;cue={};phaseStartRemain=s.remain||0;onPhase(s.phase,prev)}
   render();
 }
 function onPhase(ph,prev){
@@ -822,7 +829,7 @@ function onPhase(ph,prev){
 function playIntro(remain){
   const start=performance.now()-(INTRO_MS-(remain??INTRO_MS)),l=myLoc(),place=placeName(l,S.settings.mystery);
   const steps=[[0,()=>{slam(`<div class="k">${S.settings.pp?`THE WINNING PROMPT${S.pwin?` · ${S.pwin} VOTE${S.pwin===1?'':'S'}`:''}`:`ROUND ${S.round} OF ${S.total}`}</div><div class="h" style="font-size:clamp(36px,6.5vw,80px);max-width:15ch;margin:14px auto 0">${esc(S.prompt)}</div>`,'',0);sfx.fanfare()}],
-    [1900,()=>{slam(`<div class="k">YOU'RE DROPPING INTO</div><div class="h" style="font-size:clamp(40px,7vw,90px);margin-top:10px">${esc(place)}</div>`,'',0);sfx.whoosh()}],
+    [1900,()=>{slam(`<div class="k">YOU'RE DROPPING INTO</div><div class="h" style="font-size:clamp(40px,7vw,90px);margin-top:10px">${esc(place)}</div><div class="k" style="margin-top:22px">${+S.settings.photos?`SHOOT AS MUCH AS YOU LIKE · YOU SUBMIT YOUR BEST ${S.settings.photos}`:'SHOOT AS MUCH AS YOU LIKE'}</div>`,'',0);sfx.whoosh()}],
     [3300,()=>{slam('<div class="c">3</div>','',0);sfx.count()}],[4200,()=>{slam('<div class="c">2</div>','',0);sfx.count()}],[5100,()=>{slam('<div class="c">1</div>','',0);sfx.count()}]];
   (playIntro.timers||[]).forEach(clearTimeout);playIntro.timers=[];
   const now=performance.now()-start;let last=null;
@@ -867,7 +874,7 @@ function readForm(){
     myprompts:form.myprompts.value.slice(0,4000),places:form.places.value.slice(0,4000),key:form.key.value.trim().slice(0,100)};
   for(const k of PKEYS)st[k]=+form[k].value;st.preset=matchPreset(st);return st;
 }
-function saveSettings(st){H.settings=st;ls.set('ss-settings4',JSON.stringify(st));H.bagP=[];H.bagC=[];clearTimeout(form.t);form.t=setTimeout(push,200)}
+function saveSettings(st){H.settings=st;ls.set('ss-settings5',JSON.stringify(st));H.bagP=[];H.bagC=[];clearTimeout(form.t);form.t=setTimeout(push,200)}
 form.addEventListener('input',()=>{if(!isHost||!H||H.phase!=='lobby')return;saveSettings(readForm());fillForm(H.settings)});
 $('#presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!isHost||!H||H.phase!=='lobby')return;const p=PRESETS[b.dataset.p];const st={...readForm(),...(p.v||{}),preset:b.dataset.p};saveSettings(st);fillForm(st)});
 let qrFor='';
@@ -903,11 +910,12 @@ let ballotKey='';
 function renderPVote(){
   $('#qRound').textContent=roundLabel();
   const b=S.ballot||[],key=S.round+':'+b.map(x=>x.id).join();
-  if(key!==ballotKey){ballotKey=key;$('#ballot').innerHTML=b.map((x,i)=>`<button class="pcard ${x.src}" data-id="${esc(x.id)}" style="animation-delay:${i*80}ms"><span>${esc(x.text)}</span><em>${x.src==='player'?'PLAYER PITCH':'GAME PROMPT'}</em></button>`).join('')}
+  if(key!==ballotKey){ballotKey=key;$('#ballot').innerHTML=b.map((x,i)=>`<button class="pcard ${x.src}" data-id="${esc(x.id)}" style="animation-delay:${i*80}ms"><span>${esc(x.text)}</span><span style="display:flex;align-items:center;gap:8px"><em>${x.src==='player'?'PLAYER PITCH':'GAME PROMPT'}</em><span class="vstack" data-vs="${esc(x.id)}"></span></span></button>`).join('')}
   for(const el of $$('#ballot .pcard'))el.classList.toggle('on',el.dataset.id===myPV);
   const n=onPlayers().filter(p=>p.pvoted).length;
   $('#pvStatus').textContent=(myPV?'Vote in. You can still change it. ':'Tap the prompt you want to play. ')+`${n}/${onPlayers().length} voted.`;
   $('#endPV').hidden=!isHost;
+  renderLive('#ballot');
 }
 $('#ballot').addEventListener('click',e=>{const b=e.target.closest('.pcard');if(!b)return;myPV=b.dataset.id;sfx.pop();send({t:'pvote',id:myPV});renderPVote()});
 $('#endPV').addEventListener('click',()=>hostAction('endPV'));
@@ -917,7 +925,7 @@ let view=null,pano=null,mapsP=null,keyBroken=false,snaps=[];
 const useKey=()=>!!S.settings.key&&!keyBroken;
 function myLoc(){return S.locs[myId]||S.locs.all||null}
 function resetShoot(){snaps=[];picked=new Set();locked=false;view=null;closeEditor();renderTray()}
-function spread(base){return base.small?Math.min(1500,S.settings.spread):+S.settings.spread||4000}
+function spread(base){return base.small?Math.min(1609,S.settings.spread):+S.settings.spread||4023}
 function setupViewer(reroll,tries=0){
   const base=myLoc();if(!base)return;
   view={round:S.round,token:Math.random(),tries};
@@ -1014,11 +1022,13 @@ function renderShoot(){
   $('#who').innerHTML=onPlayers().map(p=>`<span class="${p.ready?'y':''}">${esc(p.name)}${p.n?' · '+p.n:''}${p.ready?' ✓':''}</span>`).join('');
   $('#done').classList.toggle('on',!!m.ready);$('#done').textContent=m.ready?'Done ✓':'I\'m done';
   $('#endShoot').hidden=!isHost||intro;
+  $('#quota').textContent=quotaText();
   capUI();renderCount();
 }
+function quotaText(){const q=+S.settings.photos;return q?`Unlimited shots · submit ${q}`:'Unlimited shots · submit any'}
 function renderCount(){
   if(!S)return;const q=+S.settings.photos;
-  $('#count').textContent=snaps.length?`${snaps.length} shot${snaps.length===1?'':'s'}`:'';
+  $('#count').textContent=snaps.length?`${snaps.length} shot${snaps.length===1?'':'s'}${q?` · best ${q} go in`:''}`:'';
   $('#rollHint').textContent=`Shoot as much as you like: after the hunt you pick ${q?'your best '+q:'which ones to submit'}. Space to snap.`;
 }
 function renderTray(){
@@ -1218,13 +1228,24 @@ function renderVote(){
   $('#vRound').textContent=roundLabel();$('#vText').textContent=S.prompt;
   const eids=Object.keys(G).filter(k=>k.split('-')[0]===String(S.round)),key=S.round+':'+eids.join(',');
   if(key!==vgalKey){vgalKey=key;
-    $('#vgal').innerHTML=eids.map((e,i)=>{const g=G[e],my=isMine(e);return `<div class="shot${my?' mine':''}" data-e="${esc(e)}" style="animation-delay:${i*80}ms"><img src="${esc(g.img)}" alt="A snap"><div class="meta">${g.cap?`<div class="cap">${esc(g.cap)}</div>`:''}<div class="row">${my?'<span class="small mute">Your snap</span>':`<button class="vbtn" data-e="${esc(e)}">Vote for this</button>`}</div></div></div>`}).join('');
+    $('#vgal').innerHTML=eids.map((e,i)=>{const g=G[e],my=isMine(e);return `<div class="shot${my?' mine':''}" data-e="${esc(e)}" style="animation-delay:${i*80}ms"><img src="${esc(g.img)}" alt="A snap"><div class="meta">${g.cap?`<div class="cap">${esc(g.cap)}</div>`:''}<div class="row">${my?'<span class="small mute">Your snap</span>':`<button class="vbtn" data-e="${esc(e)}">Vote for this</button>`}<span class="vstack" data-vs="${esc(e)}"></span></div></div></div>`}).join('');
   }
   for(const el of $$('#vgal .shot'))el.classList.toggle('pick',el.dataset.e===myVote);
   for(const b of $$('#vgal .vbtn')){const on=b.dataset.e===myVote;b.textContent=on?'Your vote ✓':'Vote for this';b.className='vbtn'+(on?' go':'')}
   const n=onPlayers().filter(p=>p.voted).length;
   $('#vStatus').textContent=(myVote?'Vote in. You can still change it. ':'Pick your favourite. You can\'t vote for your own. ')+`${n}/${onPlayers().length} voted.`;
   $('#endVote').hidden=!isHost;
+  renderLive('#vgal');
+}
+let liveTotal=0;
+function renderLive(root){
+  const live=S.live||{},byId={};for(const p of S.players)byId[p.id]=p;
+  const total=Object.keys(live).length;if(total>liveTotal&&Object.entries(live).some(([pid])=>pid!==myId))sfx.pop();liveTotal=total;
+  for(const el of $$(root+' .vstack')){
+    const who=Object.entries(live).filter(([,v])=>v===el.dataset.vs).map(([pid])=>byId[pid]).filter(Boolean);
+    const k=who.map(p=>p.id).join();if(el.dataset.k===k)continue;el.dataset.k=k;
+    el.innerHTML=who.map(p=>`<span class="av" style="background:${color(p.id)}" title="${esc(p.name)}">${esc((p.name||'?')[0].toUpperCase())}</span>`).join('')+(who.length?`<b>${who.length}</b>`:'');
+  }
 }
 $('#vgal').addEventListener('click',e=>{
   const b=e.target.closest('.vbtn');if(b){myVote=b.dataset.e;sfx.pop();send({t:'vote',eid:myVote});renderVote();return}
