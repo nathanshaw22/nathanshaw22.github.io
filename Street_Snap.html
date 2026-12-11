@@ -156,9 +156,10 @@ details.key summary{font-weight:700;cursor:pointer}
         <div class="trio">
           <label>Rounds<select name="rounds"></select></label>
           <label>Time to hunt<select name="shoot"><option value="60">1 min</option><option value="90">1.5 min</option><option value="120">2 min</option><option value="180">3 min</option><option value="240">4 min</option><option value="300">5 min</option><option value="480">8 min</option><option value="600">10 min</option><option value="0">No limit</option></select></label>
-          <label>Photos per round<select name="photos"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="0">Unlimited</option></select></label>
+          <label>Photos each player submits<select name="photos"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="0">Unlimited</option></select></label>
           <label>Time saves (+30 s) per player<select name="saves"><option value="0">None</option><option value="1">1 per game</option><option value="2">2 per game</option><option value="3">3 per game</option><option value="5">5 per game</option><option value="99">Unlimited</option></select></label>
           <label>Time to pitch prompts<select name="pitch"><option value="20">20 s</option><option value="30">30 s</option><option value="45">45 s</option><option value="60">1 min</option></select></label>
+          <label>Time to pick your best<select name="pick"><option value="10">10 s</option><option value="15">15 s</option><option value="20">20 s</option><option value="30">30 s</option></select></label>
           <label>Time to vote on snaps<select name="vote"><option value="30">30 s</option><option value="45">45 s</option><option value="60">1 min</option><option value="90">1.5 min</option><option value="0">No limit</option></select></label>
         </div>
         <fieldset><legend>Cities</legend><div class="grid2" id="regions"></div>
@@ -171,9 +172,11 @@ details.key summary{font-weight:700;cursor:pointer}
           <label class="lab" style="margin-top:6px">Your own places, one per line as <b>Name, latitude, longitude</b>
           <textarea name="places" placeholder="Grandma's town, 45.4215, -75.6972"></textarea></label>
         </fieldset>
-        <fieldset><legend>Game prompts</legend><div class="grid2" id="packs"></div>
-          <label class="lab" style="margin-top:6px">Extra game prompts, one per line (players also pitch their own every round)
-          <textarea name="myprompts" placeholder="Best spot for our next group trip"></textarea></label>
+        <fieldset><legend>Prompts</legend><div class="grid2" id="std"></div>
+          <label class="lab" style="margin-top:6px">Add your own to the list, one per line
+          <textarea name="myprompts" placeholder="Best pizza place"></textarea></label>
+          <label class="ck" style="margin-top:8px"><input type="checkbox" name="pp"> Player prompts: before each round, everyone can pitch a prompt and the group votes on a ballot of at least 5</label>
+          <p class="small mute" style="margin:2px 0 0 30px">When this is off, each round gets a random prompt from the list above.</p>
         </fieldset>
         <details class="key"><summary>Optional: guaranteed Street View with a Google Maps key</summary>
           <p class="small">Without a key, the game uses Google's free embedded Street View. A random spawn can land where there's no imagery: with one-click snaps on, the game notices and moves you, otherwise press New spot. With a key that has the <b>Maps JavaScript API</b> enabled, every spawn lands on a real street. The key is shared with everyone in the room, so restrict it to your site's address in Google Cloud.</p>
@@ -231,7 +234,8 @@ details.key summary{font-weight:700;cursor:pointer}
 .loc{display:grid;margin-right:auto;flex:1 1 200px}
 .place{font-weight:800}
 .dock a{color:var(--blue);font-weight:700;font-size:14px}
-.tray{display:flex;gap:8px;align-items:center}
+.tray{display:flex;gap:8px;align-items:center;overflow-x:auto;max-width:min(46vw,560px);padding:4px 2px;scrollbar-width:thin}
+.tray .th{flex:none}
 .tray .th{position:relative;width:78px;height:50px;border-radius:8px;overflow:hidden;border:2px solid var(--ok);cursor:pointer;padding:0;min-height:0;background:#000;animation:pop .3s}
 .tray .th img{width:100%;height:100%;object-fit:cover;display:block}
 .tray .th b{position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.75);color:#fff;font-size:13px;line-height:20px;text-align:center}
@@ -257,13 +261,13 @@ details.key summary{font-weight:700;cursor:pointer}
     <div class="loc"><span class="place" id="place"></span><span class="small mute" id="vhint"></span></div>
     <button id="reroll">New spot</button>
     <a id="openMaps" target="_blank" rel="noopener">Maps</a>
-    <label class="upl" title="Paste or upload a screenshot"><input type="file" accept="image/*" id="file" hidden>Upload</label>
+    <input type="file" accept="image/*" id="file" hidden>
     <div class="tray" id="tray"></div><span id="count"></span>
     <button class="go" id="snap">Snap</button>
     <button id="done">I'm done</button>
-    <button id="endShoot" hidden>End round</button>
+    <button id="endShoot" hidden>End hunt</button>
   </div>
-  <div class="capon" id="capRow"><span class="dot" id="capDot"></span><span id="capText"></span><button id="capBtn">Turn on</button><span style="margin-left:auto" class="small">Space to snap · Ctrl/Cmd+V to paste a screenshot</span></div>
+  <div class="capon" id="capRow"><span class="dot" id="capDot"></span><span id="capText"></span><button id="capBtn">Turn on</button><span style="margin-left:auto" class="small" id="rollHint"></span></div>
 </section>
 
 <style>
@@ -273,7 +277,8 @@ details.key summary{font-weight:700;cursor:pointer}
 .edtop .timer{font-size:22px;min-width:92px;padding:3px 12px;background:#1f2453;border-color:#2a306b;color:#fff}
 .stage{display:grid;place-items:center;padding:20px;overflow:hidden}
 .cw{position:relative;display:inline-block;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
-.cw img{display:block;max-width:calc(100vw - 48px);max-height:calc(100dvh - 300px);pointer-events:none;border-radius:4px}
+.cw img{display:block;pointer-events:none;border-radius:4px}
+.stage{min-height:0}
 .crop{position:absolute;box-shadow:0 0 0 9999px rgba(3,4,18,.72);outline:2px solid #fff;cursor:move}
 .crop.vig{background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.55) 100%)}
 .crop::before,.crop::after{content:"";position:absolute;pointer-events:none;border:1px solid rgba(255,255,255,.3)}
@@ -303,7 +308,7 @@ details.key summary{font-weight:700;cursor:pointer}
     <div class="chips" id="aspects"></div>
     <div class="chips" id="filters"></div>
     <div class="edrow"><input type="text" id="cap" maxlength="100" placeholder="Caption (optional)"><label class="ck"><input type="checkbox" id="vig"> Vignette</label></div>
-    <div class="edrow"><button class="ghost" id="edCancel">Retake</button><span style="flex:1"></span><span class="small" style="opacity:.6">Drag the edges to crop, or drag on the photo to draw a new crop. Enter to submit.</span><button class="go" id="edSubmit" style="font-size:18px;padding:12px 30px">Submit snap</button></div>
+    <div class="edrow"><button class="ghost" id="edCancel">Discard</button><span style="flex:1"></span><span class="small" style="opacity:.6">Drag the edges to crop, or drag on the photo to draw a new crop. Enter to submit.</span><button class="go" id="edSubmit" style="font-size:18px;padding:12px 30px">Submit snap</button></div>
   </div>
 </div>
 
@@ -330,6 +335,23 @@ details.key summary{font-weight:700;cursor:pointer}
 .wide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:20px;align-items:start}
 @media(max-width:900px){.wide{grid-template-columns:1fr}}
 </style>
+<style>
+.roll{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}
+.rshot{position:relative;padding:0;border:3px solid var(--line);border-radius:16px;overflow:hidden;background:#05061a;min-height:0;animation:pop .35s both}
+.rshot img{width:100%;aspect-ratio:16/10;object-fit:contain;display:block}
+.rshot .ck2{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:3px solid #fff;background:rgba(0,0,0,.45);display:grid;place-items:center;color:#fff;font-weight:900}
+.rshot.sel{border-color:var(--hot);box-shadow:0 0 0 3px var(--hot)}
+.rshot.sel .ck2{background:var(--hot);border-color:var(--hot)}
+.rshot .ed2{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.65);color:#fff;border:0;min-height:32px;padding:4px 12px;font-size:13px}
+.rshot .cp{position:absolute;left:0;right:0;top:0;padding:8px 54px 8px 12px;background:linear-gradient(rgba(0,0,0,.6),transparent);color:#fff;font-size:14px;text-align:left}
+</style>
+<section id="s-pick" class="screen pad" hidden><div class="wrap" style="max-width:1500px">
+  <div class="bar"><div class="prompt"><small id="kpRound"></small>Pick your best</div><div class="timer" id="kpTimer">--:--</div></div>
+  <p class="status" id="pickStatus" style="font-size:18px"></p>
+  <div class="startbar" style="margin-bottom:16px"><button class="go" id="lockIn" style="font-size:18px;padding:12px 28px">Lock in</button><div class="mini" id="pickWho"></div><button id="endPick" hidden style="margin-left:auto">Close picking</button></div>
+  <div class="roll" id="roll"></div>
+</div></section>
+
 <section id="s-vote" class="screen pad" hidden><div class="wrap" style="max-width:1500px">
   <div class="bar">
     <div class="prompt"><small id="vRound"></small><span id="vText"></span></div>
@@ -528,21 +550,15 @@ Auckland|New Zealand|-36.8485|174.7633|oc`;
 const CITIES=CITY_TXT.split('\n').map((l,i)=>{const [n,c,a,b,r]=l.split('|');return {n,c,lat:+a,lng:+b,r,rank:i+1}});
 const REGIONS={as:'Asia',eu:'Europe',na:'North America',la:'Latin America & Caribbean',af:'Africa & Middle East',oc:'Oceania'};
 
-/* ---------- Prompt packs ---------- */
-const PACKS={
-classic:{name:'Classic',list:['Funniest moment','Weirdest object','Prettiest landscape','Best album cover','Most cursed image','Best movie poster','Best dating profile picture','Most aesthetic storefront','Coziest place to live','Worst place to live','Best desktop wallpaper','Most chaotic scene','Best accidental art','Most photogenic animal','Most dramatic sky','Coolest car','Most out-of-place thing','Best first-date spot','Nicest front door','Best postcard','Peak boredom','Best vibes','Most confusing sign','Best place to get lost','Most "only in this country" moment']},
-art:{name:'Art & design',list:['Best symmetry','Best leading lines','Best use of the colour red','Best use of the colour blue','Monochrome masterpiece','Best reflection','Most minimalist shot','Best shadows','Best frame within a frame','Best golden-hour light','Best texture','Most painterly scene','Pastel paradise','Best silhouette','Best street mural','Best architecture','Most cinematic film still','Best book cover','Band photo for a band that doesn\'t exist','Best indie game screenshot','Poster for a horror movie','Cover for a jazz record','Fashion shoot backdrop','Best wedding photo location','Best opening shot for a sitcom']},
-chaos:{name:'Chaos',list:['Hardest thing to explain to your mum','Most liminal space','Pure nightmare fuel','Where you\'d hide from zombies','Worst parking job','The vibe of a Monday morning','Something that should not be there','Best crime scene (that isn\'t one)','Where the main character lives','Where the villain lives','Ugliest building','Most Windows XP wallpaper','Best "this is fine" moment','Most likely to be haunted','Most suspicious van','Worst Airbnb','Weirdest Street View glitch','Most dramatic pigeon (or bird)','Best meme template','Most unhinged shop name','Funniest sign','Best "sorry I\'m late" excuse','Worst first-date venue','The group chat at 3am','Where the plot twist happens']},
-hunt:{name:'Scavenger hunt',list:['Find a dog','Find a bicycle','Find a red door','Find a statue','Find a church, mosque or temple','Find a bus','Find someone carrying something huge','Find a palm tree','Find a mural','Find a bridge','Find water','Find a mountain','Find a yellow car','Find a flag','Find a market','Find a clock','Find a staircase','Find a cat (good luck)','Find a food stall','Find a construction site','Find a phone booth','Find a hand-painted sign','Find the number 7','Find laundry hanging out','Find a famous landmark']},
-vibes:{name:'Vibes',list:['Best place to read a book','Best picnic spot','Where you\'d retire','Best morning walk','Most peaceful spot','Best rainy-day vibes','Where you\'d open a café','Feels like a summer memory','Coziest street','Most romantic spot','Loneliest place','Best sunset spot','Most nostalgic','Best neighbourhood to live in','Feels like a dream','Feels like a video game level','Best road-trip stop','Feels like home','Most underrated view','Best photoshoot spot']}
-};
+/* ---------- Standard prompts ---------- */
+const STD=['Best landscape','Funniest moment','Weirdest object','Best album cover','Most beautiful building','Best street art','Coolest vehicle','Best animal sighting','Most chaotic scene','Best sky'];
 const PRESETS={
-  classic:{name:'Classic',desc:'10 rounds · 3 min · 2 photos',v:{rounds:10,shoot:180,photos:2,saves:2,pitch:30,vote:45}},
-  quick:{name:'Quick',desc:'5 rounds · 90 s · 1 photo',v:{rounds:5,shoot:90,photos:1,saves:1,pitch:20,vote:30}},
-  marathon:{name:'Marathon',desc:'15 rounds · 5 min · 3 photos',v:{rounds:15,shoot:300,photos:3,saves:3,pitch:45,vote:60}},
+  classic:{name:'Classic',desc:'10 rounds · 3 min · 2 photos',v:{rounds:10,shoot:180,photos:2,saves:2,pitch:30,pick:15,vote:45}},
+  quick:{name:'Quick',desc:'5 rounds · 90 s · 1 photo',v:{rounds:5,shoot:90,photos:1,saves:1,pitch:20,pick:10,vote:30}},
+  marathon:{name:'Marathon',desc:'15 rounds · 5 min · 3 photos',v:{rounds:15,shoot:300,photos:3,saves:3,pitch:45,pick:20,vote:60}},
   custom:{name:'Custom',desc:'Your own mix',v:null}
 };
-const PKEYS=['rounds','shoot','photos','saves','pitch','vote'];
+const PKEYS=['rounds','shoot','photos','saves','pitch','pick','vote'];
 
 /* ---------- Utilities ---------- */
 const ss={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}};
@@ -608,13 +624,13 @@ let myId=ss.get('ss-id');if(!myId){myId=rid(10);ss.set('ss-id',myId)}
 let myName='',isHost=false,peer=null,hostConn=null,S=null,H=null;
 const conns=new Map();
 const G={};const mine={};
-const DEFAULTS={preset:'classic',...PRESETS.classic.v,regions:Object.keys(REGIONS),top:120,same:true,mystery:false,spread:4000,packs:['classic','art','chaos'],myprompts:'',places:'',key:''};
+const DEFAULTS={preset:'classic',...PRESETS.classic.v,regions:Object.keys(REGIONS),top:120,same:true,mystery:false,spread:4000,std:STD.map((_,i)=>i),pp:true,myprompts:'',places:'',key:''};
 
 /* ---------- Host logic ---------- */
 function newHost(code){
-  let saved={};try{saved=JSON.parse(ls.get('ss-settings3')||'{}')}catch(e){}
+  let saved={};try{saved=JSON.parse(ls.get('ss-settings4')||'{}')}catch(e){}
   return {code,phase:'lobby',round:0,settings:{...DEFAULTS,...saved},players:new Map(),prompt:'',pwin:0,locs:{},deadline:null,timer:null,
-    pitches:new Map(),pready:new Set(),ballot:[],pvotes:new Map(),subs:new Map(),ready:new Set(),votes:new Map(),saves:new Map(),items:[],results:null,history:[],bagP:[],bagC:[]};
+    pitches:new Map(),pready:new Set(),ballot:[],pvotes:new Map(),subs:new Map(),ready:new Set(),locked:new Set(),shots:new Map(),votes:new Map(),saves:new Map(),items:[],results:null,history:[],bagP:[],bagC:[]};
 }
 function pub(){
   const lim=+H.settings.saves;
@@ -622,12 +638,12 @@ function pub(){
     ballot:H.phase==='pvote'?H.ballot.map(b=>({id:b.id,text:b.text,src:b.src})):null,
     remain:H.deadline?Math.max(0,H.deadline-Date.now()):null,results:H.results,history:H.phase==='final'?H.history:null,
     players:[...H.players.values()].map(p=>({id:p.id,name:p.name,score:p.score,on:p.on,pitched:H.pready.has(p.id),pvoted:H.pvotes.has(p.id),
-      n:(H.subs.get(p.id)||[]).length,ready:H.ready.has(p.id),voted:H.votes.has(p.id),savesLeft:lim>=99?99:Math.max(0,lim-(H.saves.get(p.id)||0))}))};
+      n:H.shots.get(p.id)||0,ready:H.ready.has(p.id),locked:H.locked.has(p.id),voted:H.votes.has(p.id),savesLeft:lim>=99?99:Math.max(0,lim-(H.saves.get(p.id)||0))}))};
 }
 function push(){const s=pub();for(const c of conns.values()){try{if(c.open)c.send({t:'state',s})}catch(e){}}applyState(s)}
 function sendTo(pid,m){if(pid===myId){onMsg(m);return}const c=conns.get(pid);try{if(c&&c.open)c.send(m)}catch(e){}}
 function sendAll(m){for(const p of H.players.values())sendTo(p.id,m)}
-function promptPool(){const st=H.settings;let l=[];for(const k of st.packs)if(PACKS[k])l=l.concat(PACKS[k].list);l=l.concat(String(st.myprompts||'').split('\n').map(x=>clean(x,80)).filter(Boolean));return l.length?l:PACKS.classic.list}
+function promptPool(){const st=H.settings;let l=STD.filter((_,i)=>(st.std||[]).includes(i));l=l.concat(String(st.myprompts||'').split('\n').map(x=>clean(x,80)).filter(Boolean));return l.length?l:STD}
 function cityPool(){const st=H.settings;let l=CITIES.filter(c=>c.rank<=st.top&&st.regions.includes(c.r)).concat(parsePlaces(st.places));return l.length?l:CITIES}
 function draw(bag,pool){if(!H[bag].length)H[bag]=shuffle(pool);return H[bag].pop()}
 const pickCity=()=>{const c=draw('bagC',cityPool());return {n:c.n,c:c.c,lat:c.lat,lng:c.lng,small:c.small?1:0}};
@@ -636,9 +652,11 @@ function setTimer(ms,fn,grace=0){clearTimeout(H.timer);H.deadline=ms>0?Date.now(
 function startGame(){for(const p of H.players.values())p.score=0;H.history=[];H.round=0;H.bagP=[];H.bagC=[];H.saves=new Map();nextRound()}
 function nextRound(){
   H.round++;H.prompt='';H.pwin=0;H.pitches=new Map();H.pready=new Set();H.ballot=[];H.pvotes=new Map();
-  H.subs=new Map();H.ready=new Set();H.votes=new Map();H.items=[];H.results=null;
+  H.subs=new Map();H.ready=new Set();H.locked=new Set();H.shots=new Map();H.votes=new Map();H.items=[];H.results=null;
   if(H.settings.same)H.locs={all:pickCity()};else{H.locs={};for(const p of active())H.locs[p.id]=pickCity()}
-  H.phase='pitch';setTimer(+H.settings.pitch*1000,endPitch,600);push();
+  if(H.settings.pp){H.phase='pitch';setTimer(+H.settings.pitch*1000,endPitch,600)}
+  else{H.prompt=draw('bagP',promptPool());H.phase='intro';setTimer(INTRO_MS,beginShoot)}
+  push();
 }
 function endPitch(){
   if(H.phase!=='pitch')return;clearTimeout(H.timer);
@@ -658,7 +676,10 @@ function endPVote(){
 }
 function beginShoot(){if(H.phase!=='intro')return;H.phase='shoot';setTimer(+H.settings.shoot*1000,endShoot,GRACE_MS);push()}
 function endShoot(){
-  if(H.phase!=='shoot')return;clearTimeout(H.timer);
+  if(H.phase!=='shoot')return;H.phase='pick';setTimer(+H.settings.pick*1000,endPick,2500);push();
+}
+function endPick(){
+  if(H.phase!=='pick')return;clearTimeout(H.timer);
   const all=[];for(const [owner,arr] of H.subs)for(const s of arr)all.push({owner,...s});
   H.items=shuffle(all).map((s,i)=>({eid:H.round+'-'+i,owner:s.owner,img:s.img,cap:s.cap,loc:s.loc}));
   const items=H.items.map(i=>({eid:i.eid,img:i.img,cap:i.cap}));
@@ -680,6 +701,7 @@ function checkDone(){
   if(H.phase==='pitch'&&a.every(p=>H.pready.has(p.id)))endPitch();
   else if(H.phase==='pvote'&&a.every(p=>H.pvotes.has(p.id)))endPVote();
   else if(H.phase==='shoot'&&a.every(p=>H.ready.has(p.id)))endShoot();
+  else if(H.phase==='pick'&&a.every(p=>H.locked.has(p.id)))endPick();
   else if(H.phase==='vote'){const v=voters();if(!v.length||v.every(p=>H.votes.has(p.id)))endVote()}
 }
 function hostHandle(pid,m,conn){
@@ -701,18 +723,17 @@ function hostHandle(pid,m,conn){
     const t=clean(m.text,80);if(t)H.pitches.set(pid,t);else H.pitches.delete(pid);H.pready.add(pid);push();checkDone();
   }else if(m.t==='pvote'&&H.phase==='pvote'){
     if(!H.ballot.some(b=>b.id===m.id))return;H.pvotes.set(pid,m.id);push();checkDone();
-  }else if(m.t==='submit'&&H.phase==='shoot'){
-    const img=safeImg(m.img);if(!img||img.length>6e6)return err('That photo was too large to send.');
-    const sid=clean(m.sid,12);if(!sid)return;
-    const l=m.loc||{};const sub={sid,img,cap:clean(m.cap,100),loc:{n:clean(l.n,40),c:clean(l.c,40),lat:+l.lat||0,lng:+l.lng||0}};
-    const arr=H.subs.get(pid)||[],i=arr.findIndex(s=>s.sid===sid),max=maxPhotos(H.settings);
-    if(i>=0)arr[i]=sub;else{if(arr.length>=max)return err(`You can submit ${max} photo${max===1?'':'s'} this round.`);arr.push(sub)}
-    H.subs.set(pid,arr);if(+H.settings.photos&&arr.length>=max)H.ready.add(pid);
-    push();checkDone();
-  }else if(m.t==='unsubmit'&&H.phase==='shoot'){
-    const arr=(H.subs.get(pid)||[]).filter(s=>s.sid!==m.sid);H.subs.set(pid,arr);H.ready.delete(pid);push();
+  }else if(m.t==='count'&&H.phase==='shoot'){
+    H.shots.set(pid,Math.max(0,Math.min(999,+m.n||0)));push();
   }else if(m.t==='ready'&&H.phase==='shoot'){
     if(m.v)H.ready.add(pid);else H.ready.delete(pid);push();checkDone();
+  }else if(m.t==='picks'&&H.phase==='pick'){
+    const max=maxPhotos(H.settings),list=Array.isArray(m.items)?m.items.slice(0,max):[],out=[];let size=0;
+    for(const it of list){const img=safeImg(it&&it.img);if(!img)continue;size+=img.length;if(size>16e6)break;const l=it.loc||{};
+      out.push({img,cap:clean(it.cap,100),loc:{n:clean(l.n,40),c:clean(l.c,40),lat:+l.lat||0,lng:+l.lng||0}})}
+    H.subs.set(pid,out);H.locked.add(pid);push();checkDone();
+  }else if(m.t==='unlock'&&H.phase==='pick'){
+    H.locked.delete(pid);push();
   }else if(m.t==='vote'&&H.phase==='vote'){
     const it=H.items.find(i=>i.eid===m.eid);if(!it||it.owner===pid)return;
     H.votes.set(pid,m.eid);push();checkDone();
@@ -728,6 +749,7 @@ function hostAction(a){
   else if(a==='endPitch')endPitch();
   else if(a==='endPV')endPVote();
   else if(a==='endShoot')endShoot();
+  else if(a==='endPick')endPick();
   else if(a==='endVote')endVote();
   else if(a==='next'&&H.phase==='reveal'){if(H.round<H.settings.rounds)nextRound();else{H.phase='final';push()}}
   else if(a==='again'&&H.phase==='final'){H.phase='lobby';H.round=0;H.results=null;H.history=[];for(const p of H.players.values())p.score=0;for(const id of [...H.players.keys()])if(!H.players.get(id).on)H.players.delete(id);push()}
@@ -777,7 +799,7 @@ function onMsg(m){
 
 /* ---------- State → screen ---------- */
 let deadline=null,lastKey='',myVote=null,myPV=null,cue={},phaseStartRemain=0;
-const SCREEN={lobby:'lobby',pitch:'pitch',pvote:'pvote',intro:'play',shoot:'play',vote:'vote',reveal:'reveal',final:'final'};
+const SCREEN={lobby:'lobby',pitch:'pitch',pvote:'pvote',intro:'play',shoot:'play',pick:'pick',vote:'vote',reveal:'reveal',final:'final'};
 function applyState(s){
   if(!s||typeof s!=='object')return;
   const key=s.phase+':'+s.round,prev=S&&S.phase;
@@ -787,17 +809,19 @@ function applyState(s){
 }
 function onPhase(ph,prev){
   $('#urgent').hidden=true;$('#big').hidden=true;
-  if(ph!=='shoot'&&ph!=='intro')closeEditor();
+  if(ph==='pick'&&ed&&!$('#ed').hidden)edSubmit(true);
+  if(ph!=='shoot'&&ph!=='intro'&&ph!=='pick')closeEditor();
   if(ph==='lobby'){for(const k in G)delete G[k];for(const k in mine)delete mine[k];vgalKey='';revealKey='';finalKey=''}
   if(ph==='pitch'){myPV=null;$('#pitchIn').value='';$('#pitchStatus').textContent='';slam(`<div class="k">ROUND</div><div class="h">${S.round} / ${S.total}</div>`,'',1300);sfx.whoosh();setTimeout(()=>{if(S.phase==='pitch'&&$('#intro').hidden)$('#pitchIn').focus()},1400)}
   if(ph==='pvote'){slam('<div class="k">THE BALLOT IS IN</div><div class="h">Vote!</div>','',1000);sfx.whoosh()}
   if(ph==='intro'){resetShoot();playIntro(S.remain)}
   if(ph==='shoot'){if(prev==='intro'){slam('<div class="h">GO!</div>','go',800);sfx.go()}}
+  if(ph==='pick'){startPick();if(prev==='shoot'){slam('<div class="k">HUNT OVER</div><div class="h">Pick your best</div>','',1100);sfx.whoosh()}}
   if(ph==='vote'){slam('<div class="k">TIME TO JUDGE</div><div class="h">Vote!</div>','',1100);sfx.whoosh()}
 }
 function playIntro(remain){
   const start=performance.now()-(INTRO_MS-(remain??INTRO_MS)),l=myLoc(),place=placeName(l,S.settings.mystery);
-  const steps=[[0,()=>{slam(`<div class="k">THE WINNING PROMPT${S.pwin?` · ${S.pwin} VOTE${S.pwin===1?'':'S'}`:''}</div><div class="h" style="font-size:clamp(36px,6.5vw,80px);max-width:15ch;margin:14px auto 0">${esc(S.prompt)}</div>`,'',0);sfx.fanfare()}],
+  const steps=[[0,()=>{slam(`<div class="k">${S.settings.pp?`THE WINNING PROMPT${S.pwin?` · ${S.pwin} VOTE${S.pwin===1?'':'S'}`:''}`:`ROUND ${S.round} OF ${S.total}`}</div><div class="h" style="font-size:clamp(36px,6.5vw,80px);max-width:15ch;margin:14px auto 0">${esc(S.prompt)}</div>`,'',0);sfx.fanfare()}],
     [1900,()=>{slam(`<div class="k">YOU'RE DROPPING INTO</div><div class="h" style="font-size:clamp(40px,7vw,90px);margin-top:10px">${esc(place)}</div>`,'',0);sfx.whoosh()}],
     [3300,()=>{slam('<div class="c">3</div>','',0);sfx.count()}],[4200,()=>{slam('<div class="c">2</div>','',0);sfx.count()}],[5100,()=>{slam('<div class="c">1</div>','',0);sfx.count()}]];
   (playIntro.timers||[]).forEach(clearTimeout);playIntro.timers=[];
@@ -812,7 +836,7 @@ function render(){
   $('#hCode').hidden=false;$('#hCode').textContent='Room '+S.code;
   $('#hMe').hidden=false;$('#hMe').textContent=myName+(isHost?' (host)':'');$('#leave').hidden=false;
   const ph=S.phase;
-  ({lobby:renderLobby,pitch:renderPitch,pvote:renderPVote,intro:renderShoot,shoot:renderShoot,vote:renderVote,reveal:renderReveal,final:renderFinal}[ph]||(()=>{}))();
+  ({lobby:renderLobby,pitch:renderPitch,pvote:renderPVote,intro:renderShoot,shoot:renderShoot,pick:renderPick,vote:renderVote,reveal:renderReveal,final:renderFinal}[ph]||(()=>{}))();
   const id='s-'+SCREEN[ph];
   for(const el of $$('.screen'))el.hidden=el.id!==id;
 }
@@ -823,13 +847,14 @@ function placeName(l,hide){if(!l)return'';if(hide)return'Mystery city';return l.
 const form=$('#set');
 form.rounds.innerHTML=Array.from({length:20},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join('');
 $('#regions').innerHTML=Object.entries(REGIONS).map(([k,v])=>`<label class="ck"><input type="checkbox" name="reg" value="${k}"> ${v} <span class="small mute">(${CITIES.filter(c=>c.r===k).length})</span></label>`).join('');
-$('#packs').innerHTML=Object.entries(PACKS).map(([k,v])=>`<label class="ck"><input type="checkbox" name="pack" value="${k}"> ${v.name} <span class="small mute">(${v.list.length})</span></label>`).join('');
+$('#std').innerHTML=STD.map((t,i)=>`<label class="ck"><input type="checkbox" name="stdp" value="${i}"> ${esc(t)}</label>`).join('');
 $('#presets').innerHTML=Object.entries(PRESETS).map(([k,p])=>`<button type="button" data-p="${k}">${p.name}<span>${p.desc}</span></button>`).join('');
 function fillForm(st){
   for(const k of [...PKEYS,'top','spread'])form[k].value=st[k];
   form.same.checked=st.same;form.mystery.checked=st.mystery;
   for(const c of form.querySelectorAll('[name=reg]'))c.checked=st.regions.includes(c.value);
-  for(const c of form.querySelectorAll('[name=pack]'))c.checked=st.packs.includes(c.value);
+  for(const c of form.querySelectorAll('[name=stdp]'))c.checked=(st.std||[]).includes(+c.value);
+  form.pp.checked=!!st.pp;
   for(const b of $$('#presets button'))b.classList.toggle('on',b.dataset.p===st.preset);
   if(document.activeElement!==form.myprompts)form.myprompts.value=st.myprompts||'';
   if(document.activeElement!==form.places)form.places.value=st.places||'';
@@ -838,11 +863,11 @@ function fillForm(st){
 function matchPreset(st){for(const [k,p] of Object.entries(PRESETS))if(p.v&&PKEYS.every(x=>+st[x]===p.v[x]))return k;return'custom'}
 function readForm(){
   const st={top:+form.top.value,spread:+form.spread.value,same:form.same.checked,mystery:form.mystery.checked,
-    regions:[...form.querySelectorAll('[name=reg]:checked')].map(c=>c.value),packs:[...form.querySelectorAll('[name=pack]:checked')].map(c=>c.value),
+    regions:[...form.querySelectorAll('[name=reg]:checked')].map(c=>c.value),std:[...form.querySelectorAll('[name=stdp]:checked')].map(c=>+c.value),pp:form.pp.checked,
     myprompts:form.myprompts.value.slice(0,4000),places:form.places.value.slice(0,4000),key:form.key.value.trim().slice(0,100)};
   for(const k of PKEYS)st[k]=+form[k].value;st.preset=matchPreset(st);return st;
 }
-function saveSettings(st){H.settings=st;ls.set('ss-settings3',JSON.stringify(st));H.bagP=[];H.bagC=[];clearTimeout(form.t);form.t=setTimeout(push,200)}
+function saveSettings(st){H.settings=st;ls.set('ss-settings4',JSON.stringify(st));H.bagP=[];H.bagC=[];clearTimeout(form.t);form.t=setTimeout(push,200)}
 form.addEventListener('input',()=>{if(!isHost||!H||H.phase!=='lobby')return;saveSettings(readForm());fillForm(H.settings)});
 $('#presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!isHost||!H||H.phase!=='lobby')return;const p=PRESETS[b.dataset.p];const st={...readForm(),...(p.v||{}),preset:b.dataset.p};saveSettings(st);fillForm(st)});
 let qrFor='';
@@ -891,7 +916,7 @@ $('#endPV').addEventListener('click',()=>hostAction('endPV'));
 let view=null,pano=null,mapsP=null,keyBroken=false,snaps=[];
 const useKey=()=>!!S.settings.key&&!keyBroken;
 function myLoc(){return S.locs[myId]||S.locs.all||null}
-function resetShoot(){snaps=[];view=null;closeEditor();renderTray()}
+function resetShoot(){snaps=[];picked=new Set();locked=false;view=null;closeEditor();renderTray()}
 function spread(base){return base.small?Math.min(1500,S.settings.spread):+S.settings.spread||4000}
 function setupViewer(reroll,tries=0){
   const base=myLoc();if(!base)return;
@@ -935,7 +960,7 @@ const capOn=()=>!!(capStream&&capStream.active);
 function capUI(){
   const on=capOn(),can=canCapture();
   $('#capDot').classList.toggle('on',on);
-  $('#capText').textContent=on?'One-click snaps on':can?'One-click snaps off: the first Snap asks to share this tab':'On phones: take a screenshot, then tap Upload';
+  $('#capText').textContent=on?'One-click snaps on':can?'One-click snaps off: the first Snap asks to share this tab':'On phones: take a screenshot, then tap Snap to add it';
   $('#capBtn').hidden=on||!can;
 }
 async function ensureCapture(){
@@ -976,9 +1001,9 @@ async function coverageCheck(tok,delay=2800){
   if(sd<10&&view.tries<8){toast('No Street View there. Moving you...',1600);setupViewer(true,view.tries+1)}
 }
 
-/* ---------- Shoot screen ---------- */
+/* ---------- Shoot screen: take as many shots as you like ---------- */
 function renderShoot(){
-  const st=S.settings,base=myLoc(),m=me(),intro=S.phase==='intro',max=maxPhotos(st);
+  const st=S.settings,base=myLoc(),m=me(),intro=S.phase==='intro';
   $('#pRound').textContent=roundLabel();$('#pText').textContent=S.prompt;
   $('#place').textContent=placeName(base,st.mystery);
   if(!view||view.round!==S.round)setupViewer(false);
@@ -986,30 +1011,32 @@ function renderShoot(){
   const timed=S.phase==='shoot'&&S.remain!=null&&+st.saves>0;
   $('#ext').hidden=!timed;$('#ext').disabled=!m.savesLeft;
   $('#ext').textContent=m.savesLeft>=99?'+0:30':m.savesLeft?`+0:30 (${m.savesLeft} left)`:'No saves left';
-  $('#who').innerHTML=onPlayers().map(p=>`<span class="${p.ready?'y':''}">${esc(p.name)} ${p.ready?'✓':p.n?p.n+(+st.photos?'/'+st.photos:''):''}</span>`).join('');
+  $('#who').innerHTML=onPlayers().map(p=>`<span class="${p.ready?'y':''}">${esc(p.name)}${p.n?' · '+p.n:''}${p.ready?' ✓':''}</span>`).join('');
   $('#done').classList.toggle('on',!!m.ready);$('#done').textContent=m.ready?'Done ✓':'I\'m done';
   $('#endShoot').hidden=!isHost||intro;
-  $('#count').textContent=+st.photos?`${snaps.length}/${max}`:`${snaps.length} sent`;
-  capUI();
+  capUI();renderCount();
+}
+function renderCount(){
+  if(!S)return;const q=+S.settings.photos;
+  $('#count').textContent=snaps.length?`${snaps.length} shot${snaps.length===1?'':'s'}`:'';
+  $('#rollHint').textContent=`Shoot as much as you like: after the hunt you pick ${q?'your best '+q:'which ones to submit'}. Space to snap.`;
 }
 function renderTray(){
-  const st=S&&S.settings,max=st?maxPhotos(st):1,slots=st&&+st.photos?Math.max(0,max-snaps.length):0;
-  $('#tray').innerHTML=snaps.map((s,i)=>`<button class="th" data-i="${i}" title="Edit this snap"><img src="${s.out}" alt="Snap ${i+1}"><b data-del="${i}" title="Remove">×</b></button>`).join('')+'<span class="slot"></span>'.repeat(Math.min(slots,5));
-  if(S&&(S.phase==='shoot'||S.phase==='intro'))$('#count').textContent=st&&+st.photos?`${snaps.length}/${max}`:`${snaps.length} sent`;
+  $('#tray').innerHTML=snaps.map((s,i)=>`<button class="th" data-i="${i}" title="Edit this shot"><img src="${s.out}" alt="Shot ${i+1}"><b data-del="${i}" title="Delete">×</b></button>`).join('');
+  $('#tray').scrollLeft=1e6;renderCount();
 }
+const sendCount=()=>{if(S&&S.phase==='shoot')send({t:'count',n:snaps.length})};
 $('#tray').addEventListener('click',e=>{
-  const d=e.target.closest('[data-del]');if(d){const s=snaps[+d.dataset.del];if(s){send({t:'unsubmit',sid:s.sid});snaps.splice(+d.dataset.del,1);renderTray()}return}
+  const d=e.target.closest('[data-del]');if(d){snaps.splice(+d.dataset.del,1);renderTray();sendCount();return}
   const b=e.target.closest('.th');if(b){const s=snaps[+b.dataset.i];if(s)openEditor(s.src,s)}
 });
-const atLimit=()=>S&&+S.settings.photos&&snaps.length>=maxPhotos(S.settings);
 async function doSnap(){
   if(!S||S.phase!=='shoot')return;
-  if(atLimit()){toast('All your photos are in. Tap one to swap it, or × to remove it.');return}
   if(!canCapture()){$('#file').click();return}
-  if(!capOn()){const ok=await ensureCapture();if(!ok){toast('Screen sharing was not allowed. Paste or upload a screenshot instead.');return}}
+  if(!capOn()){const ok=await ensureCapture();if(!ok){toast('Screen sharing was not allowed. Press Snap again and choose Share.');return}}
   const g=await grabViewer(0);if(!g)return;
   shutter();sfx.shutter();
-  g.cv.toBlob(b=>openEditor(URL.createObjectURL(b)),'image/png');
+  g.cv.toBlob(b=>openEditor(URL.createObjectURL(b),null,true),'image/png');
 }
 $('#snap').addEventListener('click',doSnap);
 $('#capBtn').addEventListener('click',()=>ensureCapture());
@@ -1018,14 +1045,11 @@ $('#ext').addEventListener('click',()=>{send({t:'extend'});$('#ext').disabled=tr
 $('#done').addEventListener('click',()=>{send({t:'ready',v:!me().ready});sfx.pop()});
 $('#endShoot').addEventListener('click',()=>hostAction('endShoot'));
 function takeFile(f){
-  if(!f||!f.type.startsWith('image/')){toast('That is not an image');return}
-  if(!S||S.phase!=='shoot'){toast('Wait for the hunt to start');return}
-  if(atLimit()){toast('All your photos are in. Remove one first.');return}
+  if(!f||!f.type.startsWith('image/'))return;
+  if(!S||S.phase!=='shoot')return;
   openEditor(URL.createObjectURL(f));
 }
 $('#file').addEventListener('change',e=>{takeFile(e.target.files[0]);e.target.value=''});
-document.addEventListener('dragover',e=>{if(S&&S.phase==='shoot')e.preventDefault()});
-document.addEventListener('drop',e=>{if(S&&S.phase==='shoot'){e.preventDefault();takeFile(e.dataTransfer.files[0])}});
 document.addEventListener('paste',e=>{
   if(!S||S.phase!=='shoot'||(e.target.closest&&e.target.closest('input,textarea')))return;
   const it=[...((e.clipboardData||{}).items||[])].find(i=>i.type.startsWith('image/'));
@@ -1037,28 +1061,69 @@ document.addEventListener('keydown',e=>{
   if(S&&S.phase==='shoot'&&(e.code==='Space'||e.key==='s')){e.preventDefault();doSnap()}
 });
 
+/* ---------- Pick your best ---------- */
+let picked=new Set(),locked=false;
+function startPick(){
+  const q=maxPhotos(S.settings);picked=new Set(snaps.slice(-q).map(s=>s.sid));locked=false;
+  if(snaps.length<=q)lockIn(true);
+}
+function lockIn(auto){
+  const items=snaps.filter(s=>picked.has(s.sid)).map(s=>({img:s.out,cap:s.cap,loc:s.loc}));
+  send({t:'picks',items});locked=true;if(!auto)sfx.pop();if(S.phase==='pick')renderPick();
+}
+function renderPick(){
+  const q=maxPhotos(S.settings),lim=+S.settings.photos;
+  $('#kpRound').textContent=roundLabel()+' · '+S.prompt.toUpperCase();
+  $('#pickStatus').textContent=!snaps.length?'You didn\'t take any shots this round.':locked?`Locked in ${picked.size} photo${picked.size===1?'':'s'}. Tap Change to swap.`:`Choose ${lim?'up to '+q:'which ones to submit'} · ${picked.size} selected. Whatever is selected when time runs out goes in.`;
+  $('#lockIn').hidden=!snaps.length;$('#lockIn').textContent=locked?'Change':'Lock in';$('#lockIn').className=locked?'':'go';
+  $('#roll').innerHTML=snaps.map((s,i)=>`<button class="rshot${picked.has(s.sid)?' sel':''}" data-i="${i}" style="animation-delay:${i*50}ms"><img src="${s.out}" alt="Shot ${i+1}">${s.cap?`<span class="cp">${esc(s.cap)}</span>`:''}<span class="ck2">${picked.has(s.sid)?'✓':''}</span><span class="ed2 btnlike" data-edit="${i}">Edit</span></button>`).join('');
+  $('#pickWho').innerHTML=onPlayers().map(p=>`<span class="${p.locked?'y':''}">${esc(p.name)}${p.locked?' ✓':''}</span>`).join('');
+  $('#endPick').hidden=!isHost;
+}
+$('#roll').addEventListener('click',e=>{
+  const ed2=e.target.closest('[data-edit]');if(ed2){const s=snaps[+ed2.dataset.edit];if(s)openEditor(s.src,s);return}
+  const b=e.target.closest('.rshot');if(!b)return;const s=snaps[+b.dataset.i];if(!s)return;
+  const q=maxPhotos(S.settings);
+  if(locked){send({t:'unlock'});locked=false}
+  if(picked.has(s.sid))picked.delete(s.sid);
+  else if(picked.size>=q){if(q===1){picked=new Set([s.sid])}else{toast(`You can pick ${q}. Unselect one first.`);renderPick();return}}
+  else picked.add(s.sid);
+  sfx.pop();renderPick();
+});
+$('#lockIn').addEventListener('click',()=>{if(locked){send({t:'unlock'});locked=false;renderPick()}else lockIn()});
+$('#endPick').addEventListener('click',()=>hostAction('endPick'));
+
 /* ---------- Editor: freeform crop + filters ---------- */
 const FILTERS=[['Original',''],['Vivid','saturate(1.6) contrast(1.1)'],['Drama','contrast(1.45) saturate(1.25) brightness(.92)'],['Noir','grayscale(1) contrast(1.5) brightness(.95)'],['B&W','grayscale(1)'],['Vintage','sepia(.55) contrast(1.05) saturate(1.2) brightness(1.05) hue-rotate(-10deg)'],['Faded','contrast(.8) brightness(1.12) saturate(.75)'],['Warm','sepia(.25) saturate(1.3) hue-rotate(-12deg)'],['Cool','saturate(1.1) hue-rotate(18deg) brightness(1.03)'],['Dreamy','brightness(1.15) saturate(1.35) contrast(.85)'],['Neon','saturate(2) contrast(1.2) hue-rotate(25deg)']];
 const ASPECTS=[['Freeform',0],['16:9',16/9],['4:3',4/3],['1:1',1],['4:5',4/5],['9:16',9/16]];
 let ed=null;
-function openEditor(src,prev){
+function openEditor(src,prev,capture){
   const img=$('#edImg');
-  ed={src,sid:prev?prev.sid:rid(8),f:prev?prev.f:0,a:prev?prev.a:0,vig:prev?prev.vig:false,c:prev?{...prev.c}:{x:0,y:0,w:1,h:1},iw:1,ih:1};
-  img.onload=()=>{if(!ed)return;ed.iw=img.naturalWidth;ed.ih=img.naturalHeight;drawCrop();makeThumbs()};
+  ed={src,sid:prev?prev.sid:rid(8),f:prev?prev.f:0,a:prev?prev.a:0,vig:prev?prev.vig:false,c:prev?{...prev.c}:{x:0,y:0,w:1,h:1},iw:1,ih:1,loc:prev?prev.loc:null};
+  img.style.width=img.style.height='0px';
+  img.onload=()=>{if(!ed)return;ed.iw=img.naturalWidth;ed.ih=img.naturalHeight;
+    if(!prev&&capture){const r=ed.iw/ed.ih,A=16/9;if(r>A*1.08){const w=A/r;ed.c={x:(1-w)/2,y:0,w,h:1}}else if(r<A/1.3){const h=r/A;ed.c={x:0,y:(1-h)/2,w:1,h}}}
+    fitEd();drawCrop();makeThumbs()};
   img.src=src;
   $('#cap').value=prev?prev.cap:'';$('#vig').checked=ed.vig;
   $('#aspects').innerHTML=ASPECTS.map((a,i)=>`<button data-a="${i}">${a[0]}</button>`).join('')+'<button data-a="reset">Reset crop</button>';
-  const n=prev?snaps.indexOf(prev)+1:snaps.length+1,max=+S.settings.photos;
-  $('#edTitle').textContent=prev?`Edit snap ${n}`:(max?`Snap ${n} of ${max}`:`Snap ${n}`);
-  $('#edSubmit').textContent=prev?'Save changes':'Submit snap';
+  const n=prev?snaps.indexOf(prev)+1:snaps.length+1;
+  $('#edTitle').textContent=prev?`Edit shot ${n}`:`Shot ${n}`;
+  $('#edSubmit').textContent=prev?'Save changes':'Save to roll';
   $('#ed').hidden=false;applyLook();
   setTimeout(()=>$('#edSubmit').focus(),50);
 }
 function closeEditor(){$('#ed').hidden=true;ed=null}
+function fitEd(){
+  if(!ed||!ed.iw||$('#ed').hidden)return;const st=$('#stage'),W=st.clientWidth-56,Hh=st.clientHeight-56,k=Math.min(W/ed.iw,Hh/ed.ih,2);
+  const img=$('#edImg');img.style.width=Math.max(60,Math.floor(ed.iw*k))+'px';img.style.height=Math.max(40,Math.floor(ed.ih*k))+'px';
+}
+addEventListener('resize',fitEd);
+if(window.ResizeObserver){const edRO=new ResizeObserver(()=>fitEd());edRO.observe($('#stage'))}
 function makeThumbs(){
   const cv=document.createElement('canvas'),sc=160/ed.iw;cv.width=160;cv.height=Math.max(1,Math.round(ed.ih*sc));cv.getContext('2d').drawImage($('#edImg'),0,0,cv.width,cv.height);
   const t=cv.toDataURL('image/jpeg',.7);
-  $('#filters').innerHTML=FILTERS.map((f,i)=>`<button class="fchip" data-f="${i}"><img src="${t}" alt="" style="filter:${f[1]||'none'}">${f[0]}</button>`).join('');applyLook();
+  $('#filters').innerHTML=FILTERS.map((f,i)=>`<button class="fchip" data-f="${i}"><img src="${t}" alt="" style="filter:${f[1]||'none'}">${f[0]}</button>`).join('');applyLook();fitEd();
 }
 function applyLook(){
   if(!ed)return;$('#edImg').style.filter=FILTERS[ed.f][1]||'none';$('#crop').classList.toggle('vig',ed.vig);
@@ -1133,16 +1198,14 @@ function exportEdit(){
   return cv.toDataURL('image/jpeg',.92);
 }
 function edSubmit(auto){
-  if(!ed||!S||S.phase!=='shoot')return;
+  if(!ed||!S||(S.phase!=='shoot'&&S.phase!=='pick'))return;
   const existing=snaps.find(s=>s.sid===ed.sid);
-  if(!existing&&atLimit()){toast('All your photos are in. Remove one first.');return}
-  const out=exportEdit(),l=(view&&view.loc)||myLoc()||{};
-  const rec={sid:ed.sid,src:ed.src,out,f:ed.f,a:ed.a,vig:ed.vig,c:{...ed.c},cap:$('#cap').value};
+  const out=exportEdit(),l=ed.loc||(view&&view.loc)||myLoc()||{};
+  const rec={sid:ed.sid,src:ed.src,out,f:ed.f,a:ed.a,vig:ed.vig,c:{...ed.c},cap:clean($('#cap').value,100),loc:{n:l.n,c:l.c,lat:l.lat,lng:l.lng}};
   if(existing)snaps[snaps.indexOf(existing)]=rec;else snaps.push(rec);
-  closeEditor();sfx.pop();renderTray();
-  send({t:'submit',sid:rec.sid,img:out,cap:rec.cap,loc:{n:l.n,c:l.c,lat:l.lat,lng:l.lng}});
-  if(auto)toast('Time! Your snap was submitted automatically.');
-  else if(S.phase==='shoot'&&atLimit())toast('All your photos are in. You can still swap them until time runs out.');
+  closeEditor();sfx.pop();renderTray();sendCount();
+  if(S.phase==='pick'){if(locked)lockIn(true);else renderPick()}
+  if(auto)toast('Time! Your shot was saved to your roll.');
 }
 $('#edSubmit').addEventListener('click',()=>edSubmit());
 $('#edCancel').addEventListener('click',closeEditor);
@@ -1226,8 +1289,8 @@ $('#lb').addEventListener('click',()=>$('#lb').hidden=true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#lb').hidden=true});
 setInterval(()=>{
   const ms=deadline==null?null:Math.max(0,deadline-performance.now());
-  const ph=S&&S.phase,timed=['shoot','vote','pitch','pvote'].includes(ph)&&ms!=null,big=ph==='shoot'||ph==='vote';
-  for(const id of ['#pTimer','#vTimer','#eTimer','#kTimer','#qTimer']){const t=$(id);t.textContent=ph==='intro'?'Ready':fmt(timed?ms:null);t.classList.toggle('warn',timed&&ms<=30000&&ms>10000&&big);t.classList.toggle('low',timed&&ms<=10000)}
+  const ph=S&&S.phase,timed=['shoot','vote','pitch','pvote','pick'].includes(ph)&&ms!=null,big=ph==='shoot'||ph==='vote';
+  for(const id of ['#pTimer','#vTimer','#eTimer','#kTimer','#qTimer','#kpTimer']){const t=$(id);t.textContent=ph==='intro'?'Ready':fmt(timed?ms:null);t.classList.toggle('warn',timed&&ms<=30000&&ms>10000&&big);t.classList.toggle('low',timed&&ms<=10000)}
   if(!timed){$('#urgent').hidden=true;$('#big').hidden=true;return}
   const sec=Math.ceil(ms/1000);
   if(ph==='shoot'){
@@ -1235,6 +1298,7 @@ setInterval(()=>{
     if(sec<=30&&sec>25&&!cue[30]&&phaseStartRemain>35000){cue[30]=1;sfx.alert();toast('30 seconds!')}
     if(sec<=1&&ms>0&&!cue.auto&&ed&&!$('#ed').hidden){cue.auto=1;edSubmit(true)}
   }
+  if(ph==='pick'&&sec<=1&&!locked&&!cue.pauto){cue.pauto=1;if(ed&&!$('#ed').hidden)edSubmit(true);lockIn(true)}
   if(!big){if(sec<=5&&ms>0&&sec!==cue.last){cue.last=sec;sfx.tick(sec<=3)}return}
   $('#urgent').hidden=!(sec<=10&&ms>0);
   if(sec<=10&&ms>0&&sec!==cue.last){cue.last=sec;sfx.tick(sec<=3);
