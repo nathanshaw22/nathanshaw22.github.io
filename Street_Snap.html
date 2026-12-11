@@ -126,6 +126,9 @@ header button{min-height:38px;padding:6px 13px;font-size:14px}
 .vstack .av{width:30px;height:30px;border:2px solid var(--card);margin-left:-8px;animation:pop .35s both}
 .vstack .av:first-child{margin-left:0}
 .vstack b{margin-left:8px;font-weight:900;color:var(--hot);font-size:18px}
+.vstack .av{position:relative}.vstack .av i{position:absolute;right:-5px;bottom:-5px;width:16px;height:16px;border-radius:50%;background:var(--hot);color:#fff;font:800 10px/16px Rubik,sans-serif;font-style:normal;text-align:center;border:1.5px solid var(--card)}
+.rbtns{display:flex;gap:6px}.rbtns .rb{min-height:40px;padding:8px 14px}.rbtns .rb.on{background:linear-gradient(135deg,var(--hot),var(--hot2));color:#fff;border-color:transparent}
+.shot .rk{position:absolute;top:10px;left:10px;z-index:2;background:var(--hot);color:#fff;font-weight:900;border-radius:99px;padding:5px 12px;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.4);animation:pop .3s}
 .quota{background:var(--hot);color:#fff;border-radius:99px;padding:6px 14px;font-weight:800;font-size:14px;white-space:nowrap}
 .plist .tag{margin-left:auto;font-size:12px;font-weight:700;color:var(--mute)}
 .plist li.off{opacity:.5}
@@ -645,7 +648,7 @@ function pub(){
     live:H.phase==='pvote'?Object.fromEntries(H.pvotes):H.phase==='vote'?Object.fromEntries(H.votes):null,
     remain:H.deadline?Math.max(0,H.deadline-Date.now()):null,results:H.results,history:H.phase==='final'?H.history:null,
     players:[...H.players.values()].map(p=>({id:p.id,name:p.name,score:p.score,on:p.on,pitched:H.pready.has(p.id),pvoted:H.pvotes.has(p.id),
-      n:H.shots.get(p.id)||0,ready:H.ready.has(p.id),locked:H.locked.has(p.id),voted:H.votes.has(p.id),savesLeft:lim>=99?99:Math.max(0,lim-(H.saves.get(p.id)||0))}))};
+      n:H.shots.get(p.id)||0,ready:H.ready.has(p.id),locked:H.locked.has(p.id),voted:votedFull(p.id),savesLeft:lim>=99?99:Math.max(0,lim-(H.saves.get(p.id)||0))}))};
 }
 function push(){const s=pub();for(const c of conns.values()){try{if(c.open)c.send({t:'state',s})}catch(e){}}applyState(s)}
 function sendTo(pid,m){if(pid===myId){onMsg(m);return}const c=conns.get(pid);try{if(c&&c.open)c.send(m)}catch(e){}}
@@ -694,9 +697,12 @@ function endPick(){
   if(voters().length){H.phase='vote';setTimer(+H.settings.vote*1000,endVote,800);push()}else{H.phase='vote';endVote()}
 }
 const voters=()=>active().filter(p=>H.items.some(i=>i.owner!==p.id));
+const PTS=[3,2,1];
+const needVotes=pid=>Math.min(3,H.items.filter(i=>i.owner!==pid).length);
+const votedFull=pid=>{const a=H.votes.get(pid);return !!a&&a.length>=needVotes(pid)&&a.length>0};
 function endVote(){
   if(H.phase!=='vote')return;clearTimeout(H.timer);H.deadline=null;
-  const count={};for(const e of H.votes.values())count[e]=(count[e]||0)+1;
+  const count={};for(const arr of H.votes.values())arr.forEach((e,i)=>{count[e]=(count[e]||0)+(PTS[i]||0)});
   for(const i of H.items){const p=H.players.get(i.owner);if(p)p.score+=count[i.eid]||0}
   const top=Math.max(0,...H.items.map(i=>count[i.eid]||0));
   H.results=H.items.map(i=>({eid:i.eid,owner:i.owner,name:(H.players.get(i.owner)||{}).name||'?',cap:i.cap,loc:i.loc,votes:count[i.eid]||0,win:top>0&&(count[i.eid]||0)===top})).sort((a,b)=>b.votes-a.votes);
@@ -709,7 +715,7 @@ function checkDone(){
   else if(H.phase==='pvote'&&a.every(p=>H.pvotes.has(p.id)))endPVote();
   else if(H.phase==='shoot'&&a.every(p=>H.ready.has(p.id)))endShoot();
   else if(H.phase==='pick'&&a.every(p=>H.locked.has(p.id)))endPick();
-  else if(H.phase==='vote'){const v=voters();if(!v.length||v.every(p=>H.votes.has(p.id)))endVote()}
+  else if(H.phase==='vote'){const v=voters();if(!v.length||v.every(p=>votedFull(p.id)))endVote()}
 }
 function hostHandle(pid,m,conn){
   if(!m||typeof m!=='object')return;
@@ -742,8 +748,8 @@ function hostHandle(pid,m,conn){
   }else if(m.t==='unlock'&&H.phase==='pick'){
     H.locked.delete(pid);push();
   }else if(m.t==='vote'&&H.phase==='vote'){
-    const it=H.items.find(i=>i.eid===m.eid);if(!it||it.owner===pid)return;
-    H.votes.set(pid,m.eid);push();checkDone();
+    const ranks=[];for(const e of (Array.isArray(m.ranks)?m.ranks:[]).slice(0,3)){const it=H.items.find(i=>i.eid===e);if(!it||it.owner===pid||ranks.includes(e))return;ranks.push(e)}
+    H.votes.set(pid,ranks);push();checkDone();
   }else if(m.t==='extend'&&H.phase==='shoot'&&H.deadline){
     const lim=+H.settings.saves,used=H.saves.get(pid)||0;if(lim<99&&used>=lim)return err('No time saves left.');
     H.saves.set(pid,used+1);const left=Math.max(0,H.deadline-Date.now());setTimer(left+30000,endShoot,GRACE_MS);
@@ -805,13 +811,13 @@ function onMsg(m){
 }
 
 /* ---------- State → screen ---------- */
-let deadline=null,lastKey='',myVote=null,myPV=null,cue={},phaseStartRemain=0;
+let deadline=null,lastKey='',myVote=null,myRanks=[],myPV=null,cue={},phaseStartRemain=0;
 const SCREEN={lobby:'lobby',pitch:'pitch',pvote:'pvote',intro:'play',shoot:'play',pick:'pick',vote:'vote',reveal:'reveal',final:'final'};
 function applyState(s){
   if(!s||typeof s!=='object')return;
   const key=s.phase+':'+s.round,prev=S&&S.phase;
   S=s;deadline=s.remain==null?null:performance.now()+s.remain;
-  if(key!==lastKey){lastKey=key;myVote=null;liveTotal=0;cue={};phaseStartRemain=s.remain||0;onPhase(s.phase,prev)}
+  if(key!==lastKey){lastKey=key;myVote=null;myRanks=[];liveTotal=0;cue={};phaseStartRemain=s.remain||0;onPhase(s.phase,prev)}
   render();
 }
 function onPhase(ph,prev){
@@ -877,9 +883,10 @@ function readForm(){
 function saveSettings(st){H.settings=st;ls.set('ss-settings5',JSON.stringify(st));H.bagP=[];H.bagC=[];clearTimeout(form.t);form.t=setTimeout(push,200)}
 form.addEventListener('input',()=>{if(!isHost||!H||H.phase!=='lobby')return;saveSettings(readForm());fillForm(H.settings)});
 $('#presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!isHost||!H||H.phase!=='lobby')return;const p=PRESETS[b.dataset.p];const st={...readForm(),...(p.v||{}),preset:b.dataset.p};saveSettings(st);fillForm(st)});
+const baseLink=()=>location.origin+location.pathname.replace(/index\.html?$/i,'');
 let qrFor='';
 function renderLobby(){
-  const link=location.origin+location.pathname+'#'+S.code;$('#bigCode').textContent=S.code;
+  const link=baseLink()+'#'+S.code;$('#bigCode').textContent=S.code;
   if(qrFor!==link&&typeof qrcode==='function'){qrFor=link;try{const q=qrcode(0,'M');q.addData(link);q.make();$('#qr').innerHTML=q.createSvgTag({cellSize:4,margin:1,scalable:true})}catch(e){$('#qr').hidden=true}}
   if(typeof qrcode!=='function')$('#qr').hidden=true;
   $('#plist').innerHTML=S.players.map(p=>`<li class="${p.on?'':'off'}">${avatar(p)}<span>${esc(p.name)}</span><span class="tag">${p.id===S.host?'HOST':p.id===myId?'YOU':''}</span></li>`).join('');
@@ -890,7 +897,7 @@ function renderLobby(){
   const n=onPlayers().length;
   $('#startNote').textContent=isHost?`${n} player${n===1?'':'s'} · ${cityPool().length} cities`+(n<2?' · voting needs 2+ players':''):'Waiting for the host to start...';
 }
-$('#copy').addEventListener('click',async()=>{const v=location.origin+location.pathname+'#'+(S?S.code:'');try{await navigator.clipboard.writeText(v);toast('Invite link copied')}catch(e){toast('Could not copy. Share the code instead.')}});
+$('#copy').addEventListener('click',async()=>{const v=baseLink()+'#'+(S?S.code:'');try{await navigator.clipboard.writeText(v);toast('Invite link copied')}catch(e){toast('Could not copy. Share the code instead.')}});
 
 /* ---------- Pitch & prompt vote ---------- */
 function renderPitch(){
@@ -1224,31 +1231,39 @@ $('#cap').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();
 /* ---------- Vote ---------- */
 let vgalKey='';
 const isMine=e=>(mine[S.round]||[]).includes(e);
+const RANKS=['1st','2nd','3rd'];
 function renderVote(){
   $('#vRound').textContent=roundLabel();$('#vText').textContent=S.prompt;
   const eids=Object.keys(G).filter(k=>k.split('-')[0]===String(S.round)),key=S.round+':'+eids.join(',');
+  const need=Math.min(3,eids.filter(e=>!isMine(e)).length);
   if(key!==vgalKey){vgalKey=key;
-    $('#vgal').innerHTML=eids.map((e,i)=>{const g=G[e],my=isMine(e);return `<div class="shot${my?' mine':''}" data-e="${esc(e)}" style="animation-delay:${i*80}ms"><img src="${esc(g.img)}" alt="A snap"><div class="meta">${g.cap?`<div class="cap">${esc(g.cap)}</div>`:''}<div class="row">${my?'<span class="small mute">Your snap</span>':`<button class="vbtn" data-e="${esc(e)}">Vote for this</button>`}<span class="vstack" data-vs="${esc(e)}"></span></div></div></div>`}).join('');
+    $('#vgal').innerHTML=eids.map((e,i)=>{const g=G[e],my=isMine(e);return `<div class="shot${my?' mine':''}" data-e="${esc(e)}" style="animation-delay:${i*80}ms"><span class="rk" hidden></span><img src="${esc(g.img)}" alt="A snap"><div class="meta">${g.cap?`<div class="cap">${esc(g.cap)}</div>`:''}<div class="row">${my?'<span class="small mute">Your snap</span>':`<span class="rbtns">${RANKS.slice(0,need).map((r,k)=>`<button class="rb" data-e="${esc(e)}" data-r="${k}" title="${3-k} point${k===2?'':'s'}">${r}</button>`).join('')}</span>`}<span class="vstack" data-vs="${esc(e)}"></span></div></div></div>`}).join('');
   }
-  for(const el of $$('#vgal .shot'))el.classList.toggle('pick',el.dataset.e===myVote);
-  for(const b of $$('#vgal .vbtn')){const on=b.dataset.e===myVote;b.textContent=on?'Your vote ✓':'Vote for this';b.className='vbtn'+(on?' go':'')}
-  const n=onPlayers().filter(p=>p.voted).length;
-  $('#vStatus').textContent=(myVote?'Vote in. You can still change it. ':'Pick your favourite. You can\'t vote for your own. ')+`${n}/${onPlayers().length} voted.`;
+  for(const el of $$('#vgal .shot')){const r=myRanks.indexOf(el.dataset.e);el.classList.toggle('pick',r>=0);const b=el.querySelector('.rk');b.hidden=r<0;if(r>=0)b.textContent=`${RANKS[r]} · ${PTS[r]} pt${PTS[r]===1?'':'s'}`}
+  for(const b of $$('#vgal .rb'))b.classList.toggle('on',myRanks[+b.dataset.r]===b.dataset.e);
+  const n=onPlayers().filter(p=>p.voted).length;let done=0;while(done<3&&myRanks[done])done++;
+  $('#vStatus').textContent=(done>=need?'Your ranking is in. You can still change it. ':`Rank your top ${need}: 1st gets 3 points, 2nd gets 2, 3rd gets 1. You can't rank your own. `)+`${n}/${onPlayers().length} done.`;
   $('#endVote').hidden=!isHost;
   renderLive('#vgal');
 }
 let liveTotal=0;
 function renderLive(root){
   const live=S.live||{},byId={};for(const p of S.players)byId[p.id]=p;
-  const total=Object.keys(live).length;if(total>liveTotal&&Object.entries(live).some(([pid])=>pid!==myId))sfx.pop();liveTotal=total;
+  const total=Object.values(live).reduce((a,v)=>a+(Array.isArray(v)?v.length:1),0);if(total>liveTotal&&Object.keys(live).some(pid=>pid!==myId))sfx.pop();liveTotal=total;
   for(const el of $$(root+' .vstack')){
-    const who=Object.entries(live).filter(([,v])=>v===el.dataset.vs).map(([pid])=>byId[pid]).filter(Boolean);
-    const k=who.map(p=>p.id).join();if(el.dataset.k===k)continue;el.dataset.k=k;
-    el.innerHTML=who.map(p=>`<span class="av" style="background:${color(p.id)}" title="${esc(p.name)}">${esc((p.name||'?')[0].toUpperCase())}</span>`).join('')+(who.length?`<b>${who.length}</b>`:'');
+    const who=[];for(const [pid,v] of Object.entries(live)){const p=byId[pid];if(!p)continue;if(Array.isArray(v)){const r=v.indexOf(el.dataset.vs);if(r>=0)who.push({p,r})}else if(v===el.dataset.vs)who.push({p,r:-1})}
+    who.sort((a,b)=>a.r-b.r);
+    const k=who.map(w=>w.p.id+w.r).join();if(el.dataset.k===k)continue;el.dataset.k=k;
+    const ranked=who.some(w=>w.r>=0),score=who.reduce((a,w)=>a+(w.r>=0?PTS[w.r]:1),0);
+    el.innerHTML=who.map(w=>`<span class="av" style="background:${color(w.p.id)}" title="${esc(w.p.name)}${w.r>=0?' ranked it '+RANKS[w.r]:''}">${esc((w.p.name||'?')[0].toUpperCase())}${w.r>=0?`<i>${w.r+1}</i>`:''}</span>`).join('')+(who.length?`<b>${score}${ranked?' pts':''}</b>`:'');
   }
 }
 $('#vgal').addEventListener('click',e=>{
-  const b=e.target.closest('.vbtn');if(b){myVote=b.dataset.e;sfx.pop();send({t:'vote',eid:myVote});renderVote();return}
+  const b=e.target.closest('.rb');
+  if(b){const eid=b.dataset.e,r=+b.dataset.r;
+    if(myRanks[r]===eid)myRanks[r]=null;else{for(let k=0;k<3;k++)if(myRanks[k]===eid)myRanks[k]=null;myRanks[r]=eid}
+    const ranks=[];for(let k=0;k<3;k++){if(myRanks[k])ranks.push(myRanks[k]);else break}
+    sfx.pop();send({t:'vote',ranks});renderVote();return}
   const img=e.target.closest('img');if(img)openLb(img.src);
 });
 $('#endVote').addEventListener('click',()=>hostAction('endVote'));
@@ -1258,7 +1273,7 @@ let revealKey='',revealDone=false;
 function shotCard(r,veil){
   const g=G[r.eid]||{};
   return `<div class="shot${veil?' veil':''}${r.win&&!veil?' win':''}" data-e="${esc(r.eid)}"><img src="${esc(g.img||'')}" alt="Snap by ${esc(r.name)}"><div class="meta">
-    <div class="row" style="margin-top:0">${r.win?'<span class="crown">Round winner</span>':''}<b>${esc(r.name)}</b><span class="votes" style="margin-left:auto">${r.votes} vote${r.votes===1?'':'s'}</span></div>
+    <div class="row" style="margin-top:0">${r.win?'<span class="crown">Round winner</span>':''}<b>${esc(r.name)}</b><span class="votes" style="margin-left:auto">${r.votes} pt${r.votes===1?'':'s'}</span></div>
     ${r.cap?`<div class="cap">${esc(r.cap)}</div>`:''}
     <div class="row"><span class="small mute">${esc(placeName(r.loc,false))}</span><a href="${esc(mapsLink(r.loc))}" target="_blank" rel="noopener">Visit spot</a>${g.img?`<a href="${esc(g.img)}" download="street-snap-${esc(r.eid)}.jpg">Download</a>`:''}</div>
   </div></div>`;
