@@ -32,10 +32,10 @@ label.ck{display:flex;gap:10px;align-items:center;padding:4px 0;cursor:pointer;f
 .mute{color:var(--mute)}.small{font-size:14px}
 [hidden]{display:none!important}
 .gtext{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-@keyframes slam{0%{transform:scale(2.4);opacity:0}55%{transform:scale(.95);opacity:1}100%{transform:scale(1);opacity:1}}
-@keyframes pop{0%{transform:scale(.7);opacity:0}70%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}
+@keyframes slam{0%{transform:translateY(10px) scale(1.04);opacity:0}100%{transform:none;opacity:1}}
+@keyframes pop{0%{transform:translateY(6px);opacity:0}100%{transform:none;opacity:1}}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
-@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes rise{0%{transform:translate(-50%,0) scale(.8);opacity:0}20%{opacity:1;transform:translate(-50%,-12px) scale(1.15)}100%{transform:translate(-50%,-56px) scale(1);opacity:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -244,7 +244,11 @@ details.key{margin-top:10px;font-size:14px}details.key summary{cursor:pointer;fo
 .ballot .pcard{width:220px;flex:none}
 .pcard{position:relative;overflow:hidden;height:168px;border:0;border-radius:20px;padding:18px;text-align:left;font-size:22px;font-weight:800;line-height:1.15;display:flex;flex-direction:column;justify-content:space-between;gap:10px;color:#fff;box-shadow:var(--shadow);animation:pop .45s both,floaty 4s ease-in-out infinite;background:linear-gradient(150deg,#3a2680,#1c1250)}
 .pcard:nth-child(5n+2){background:linear-gradient(150deg,#7a2a8f,#2a1260)}.pcard:nth-child(5n+3){background:linear-gradient(150deg,#b33a5e,#3b1460)}.pcard:nth-child(5n+4){background:linear-gradient(150deg,#c2502e,#4a1a5c)}.pcard:nth-child(5n){background:linear-gradient(150deg,#2a4aa8,#20135a)}
-.pcard.city{background-size:cover;background-position:center bottom;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+.pcard.city{background-size:cover;background-position:center bottom;text-shadow:0 2px 10px rgba(0,0,0,.7)}
+.ballot .pcard.city{width:270px;height:200px}
+.pcard>.ph{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity .7s ease}
+.pcard>.ph.on{opacity:1}
+.credit{font-size:12px;color:var(--mute);margin:0}.credit a{color:inherit}
 .pcard>*{position:relative}
 .pcard em{font-style:normal;font-size:11px;font-weight:800;letter-spacing:.1em;opacity:.8}
 .pcard.on{box-shadow:0 0 0 4px #fff,0 0 40px rgba(255,79,139,.6);transform:translateY(-4px)}
@@ -260,6 +264,7 @@ details.key{margin-top:10px;font-size:14px}details.key summary{cursor:pointer;fo
   <div class="vhead"><small id="qRound"></small><h1 id="qTitle" class="gtext">Vote for a prompt</h1><div class="timer" id="qTimer">--:--</div></div>
   <p class="status" id="pvStatus"></p>
   <div class="ballot" id="ballot"></div>
+  <p class="credit" id="photoCredit" hidden>City photos from <a href="https://www.wikipedia.org" target="_blank" rel="noopener">Wikipedia</a> (CC BY-SA)</p>
   <button id="endPV" hidden>End vote</button>
 </section>
 
@@ -484,12 +489,12 @@ details.key{margin-top:10px;font-size:14px}details.key summary{cursor:pointer;fo
 .cover .card{max-width:420px;text-align:center;display:grid;gap:14px}
 .intro{position:fixed;inset:0;overflow:hidden;background:radial-gradient(900px 560px at 50% 45%,rgba(139,92,246,.45),transparent 70%),#07051a;color:#fff;display:grid;place-items:center;text-align:center;padding:24px;pointer-events:auto}
 .intro::before{content:"";position:absolute;left:50%;top:50%;width:220vmax;height:220vmax;margin:-110vmax 0 0 -110vmax;background:repeating-conic-gradient(rgba(255,79,139,.09) 0 8deg,transparent 8deg 16deg);animation:spin 26s linear infinite}
-.intro .t{position:relative;animation:slam .55s both}
+.intro .t{position:relative;animation:slam .35s ease-out both}
 .intro .k{font-size:clamp(14px,2vw,20px);font-weight:800;color:#c4a5ff;letter-spacing:.14em}
 .intro .h{font-size:clamp(44px,9vw,112px);font-weight:900;letter-spacing:-.03em;line-height:1;background:linear-gradient(180deg,#fff,#e9dcff);-webkit-background-clip:text;background-clip:text;color:transparent}
 .intro .c{font-size:clamp(130px,26vw,280px);font-weight:900;line-height:1;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .intro.go .h{background:var(--grad);-webkit-background-clip:text;background-clip:text}
-.big{position:fixed;inset:0;display:grid;place-items:center;font-size:clamp(140px,28vw,320px);font-weight:900;color:transparent;-webkit-text-stroke:5px var(--pink);opacity:.9;animation:slam .5s both}
+.big{position:fixed;inset:0;display:grid;place-items:center;font-size:clamp(120px,22vw,260px);font-weight:900;color:transparent;-webkit-text-stroke:4px var(--pink);opacity:.75;animation:slam .3s ease-out both}
 .urgent{position:fixed;inset:0;box-shadow:inset 0 0 120px 24px rgba(255,79,139,.45);animation:pulse 1s infinite}
 @keyframes pulse{0%,100%{opacity:.3}50%{opacity:1}}
 .shut{position:fixed;inset:0;background:#000;animation:shut .3s forwards}
@@ -520,6 +525,7 @@ details.key{margin-top:10px;font-size:14px}details.key summary{cursor:pointer;fo
   <div class="prow"><span>Sound</span><div class="seg" data-pref="sound"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
   <label class="prow"><span>Volume</span><input type="range" id="vol" min="0" max="100"></label>
   <div class="prow"><span>Screen effects</span><div class="seg" data-pref="fx"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
+  <div class="prow" id="hostEnd" hidden><span>Host</span><button class="sm" id="endGame" style="background:var(--red);color:#fff;border:0">End game</button></div>
   <div class="prow"><span>Player list</span><div class="seg" data-pref="pl"><button data-v="1">Show</button><button data-v="0">Hide</button></div></div>
 </div>
 <div class="modal" id="sugModal" hidden><div class="card"><h3 class="sh">Suggestions</h3><div id="sugList"></div><button id="sugClose">Close</button></div></div>
@@ -744,7 +750,19 @@ const PRESETS={
 const PKEYS=['rounds','shoot','photos','saves','saveSec','pick','vote'];
 const cityLabel=c=>c.n+(c.c?', '+c.c:'');
 const CITY_BY=Object.fromEntries(ALLC.map(c=>[cityLabel(c).toLowerCase(),c]));
-function findCity(t,map){const q=String(t||'').toLowerCase().trim();if(!q)return null;if(CITY_BY[q])return CITY_BY[q];const pref=map==='usa'?USA.concat(WORLD):WORLD.concat(USA),nm=q.split(',')[0].trim();return pref.find(c=>c.n.toLowerCase()===nm)||pref.find(c=>c.n.toLowerCase().startsWith(nm))||null}
+const normC=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\./g,'').replace(/\bsaint\b/g,'st').replace(/\bsainte\b/g,'ste').replace(/\bmount\b/g,'mt').replace(/\bfort\b/g,'ft').replace(/[^a-z0-9, ]/g,' ').replace(/\s+/g,' ').trim();
+function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+function findCity(t,map){
+  const q=normC(t);if(!q)return null;const pref=map==='usa'?USA.concat(WORLD):WORLD.concat(USA);
+  const [nm,rest]=q.split(',').map(x=>(x||'').trim()),ok=c=>!rest||normC(c.c).startsWith(rest)||normC(cityLabel(c))===q;
+  const name=c=>normC(c.n);
+  const tryN=(n,r)=>pref.find(c=>name(c)===n&&(!r||normC(c.c).startsWith(r)))||null;
+  const w=nm.split(' ');let split=null;
+  for(let i=w.length-1;i>0&&!split;i--){const h=w.slice(0,i).join(' '),t=w.slice(i).join(' ');split=tryN(h,t)||(t==='city'?tryN(h):null)}
+  return pref.find(c=>normC(cityLabel(c))===q)||tryN(nm,rest)||tryN(nm)||split
+    ||pref.find(c=>name(c).startsWith(nm)&&nm.length>=3)
+    ||pref.find(c=>nm.length>=5&&lev(name(c),nm)<=(nm.length>=9?2:1))||null;
+}
 
 /* ---------- Utilities ---------- */
 const ss={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}};
@@ -997,6 +1015,7 @@ function hostAction(a,arg){
   else if(a==='endPick')endPick();
   else if(a==='endVote')endVote();
   else if(a==='next'&&H.phase==='reveal'){if(H.round<H.settings.rounds)nextRound();else{H.phase='final';push()}}
+  else if(a==='lobby'&&H.phase!=='lobby'){clearTimeout(H.timer);H.deadline=null;H.paused=false;H.phase='lobby';H.round=0;H.results=null;H.history=[];H.ballot=[];H.items=[];for(const p of H.players.values())p.score=0;for(const id of [...H.players.keys()])if(!H.players.get(id).on)H.players.delete(id);push();sendAll({t:'fx',k:'ended'})}
   else if(a==='again'&&H.phase==='final'){H.phase='lobby';H.round=0;H.results=null;H.history=[];for(const p of H.players.values())p.score=0;for(const id of [...H.players.keys()])if(!H.players.get(id).on)H.players.delete(id);push()}
 }
 
@@ -1040,6 +1059,7 @@ function onMsg(m){
   else if(m.t==='fx'){
     if(m.k==='extend'){sfx.extend();toast('+'+fmtSave(m.sec)+' · '+clean(m.name)+' used a time save');cue={...cue,60:0,30:0,up:0,last:0,auto:0}}
     else if(m.k==='join')sfx.pop();
+    else if(m.k==='ended')toast('The host ended the game.');
     else if(m.k==='honk'){sfx.honk(m.v);toast(clean(m.name)+' honked at the host',1400);const c=$('#pauseCard');c.classList.remove('honked');void c.offsetWidth;c.classList.add('honked')}
     else if(m.k==='err')toast(clean(m.m,120));
   }
@@ -1083,7 +1103,7 @@ const onPlayers=()=>S.players.filter(p=>p.on);
 function render(){
   if(!S)return;
   const ph=S.phase;
-  $('#corner').hidden=ph==='lobby';if(ph!=='shoot')$('#ext').hidden=true;$('#hCode').hidden=false;$('#hCode').textContent='ROOM '+S.code;$('#cLeave').hidden=false;
+  $('#corner').hidden=ph==='lobby';$('#hostEnd').hidden=!isHost||ph==='lobby';if(ph!=='shoot')$('#ext').hidden=true;$('#hCode').hidden=false;$('#hCode').textContent='ROOM '+S.code;$('#cLeave').hidden=false;
   ({lobby:renderLobby,pvote:renderPVote,cvote:renderPVote,intro:renderShoot,shoot:renderShoot,pick:renderPick,vote:renderVote,reveal:renderReveal,final:renderFinal}[ph]||(()=>{}))();
   $('#pauseOv').hidden=!(S.paused&&ph==='shoot');$('#resume').hidden=!isHost;$('#pauseTxt').textContent=isHost?'Everyone is waiting on you.':'The host paused the game.';$('#honk').hidden=isHost;
   const id='s-'+SCREEN[ph];
@@ -1160,6 +1180,40 @@ $('#copy').addEventListener('click',async()=>{const v=baseLink()+'#'+(S?S.code:'
 
 /* ---------- Prompt & city vote ---------- */
 let ballotKey='';
+/* Real city photos: the lead image of each city's Wikipedia article, fetched live and cached */
+const STATE_NAME={NY:'New York',CA:'California',IL:'Illinois',TX:'Texas',AZ:'Arizona',PA:'Pennsylvania',FL:'Florida',OH:'Ohio',NC:'North Carolina',IN:'Indiana',WA:'Washington',CO:'Colorado',OK:'Oklahoma',TN:'Tennessee',NV:'Nevada',MA:'Massachusetts',MI:'Michigan',OR:'Oregon',KY:'Kentucky',MD:'Maryland',WI:'Wisconsin',NM:'New Mexico',MO:'Missouri',GA:'Georgia',NE:'Nebraska',VA:'Virginia',MN:'Minnesota',KS:'Kansas',LA:'Louisiana',HI:'Hawaii',NJ:'New Jersey',AK:'Alaska',ID:'Idaho'};
+const WIKI_T={'San José':'San José, Costa Rica','Cartagena':'Cartagena, Colombia','San Juan':'San Juan, Puerto Rico','Queenstown':'Queenstown, New Zealand','Oaxaca':'Oaxaca City','Montréal':'Montreal','Santiago':'Santiago','Perth':'Perth','Panama City':'Panama City'};
+function wikiTitle(c){
+  if(c.map==='usa'){if(c.n==='New York')return 'New York City';if(c.c==='DC')return 'Washington, D.C.';return c.n+', '+(STATE_NAME[c.c]||c.c)}
+  if(c.c==='USA'){const u=USA.find(x=>x.n===c.n);if(u)return wikiTitle(u)}
+  return WIKI_T[c.n]||c.n;
+}
+const PHOTO={};
+function cityPhoto(c){
+  const t=wikiTitle(c);if(PHOTO[t])return PHOTO[t];
+  return PHOTO[t]=(async()=>{
+    const k='ss-ph:'+t,hit=ls.get(k);if(hit)return hit==='-'?null:hit;
+    try{
+      const r=await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(t.replace(/ /g,'_')));
+      if(!r.ok){if(r.status===404)ls.set(k,'-');return null}
+      const j=await r.json();let u=null;
+      if(j&&j.type!=='disambiguation'){
+        const th=j.thumbnail&&j.thumbnail.source,or=j.originalimage&&j.originalimage.source,ow=(j.originalimage&&j.originalimage.width)||0;
+        u=or&&ow&&ow<=900?or:th&&/\/\d+px-/.test(th)?th.replace(/\/\d+px-/,'/800px-'):(or||th||null);
+        if(u&&(/\.svg/i.test(u)||!/^https:\/\/upload\.wikimedia\.org\//.test(u)))u=null;
+      }
+      ls.set(k,u||'-');return u;
+    }catch(e){delete PHOTO[t];return null}
+  })();
+}
+function loadCityPhotos(){
+  for(const el of $$('#ballot .pcard.city')){
+    const label=el.querySelector('span:not(.ph)').textContent,c=CITY_BY[label.toLowerCase()];if(!c)continue;
+    cityPhoto(c).then(u=>{if(!u)return;const im=new Image();im.onload=()=>{const ph=el.querySelector('.ph');if(!ph||!el.isConnected)return;
+      ph.style.backgroundImage=`linear-gradient(rgba(7,5,26,.05) 25%,rgba(7,5,26,.85)),linear-gradient(135deg,rgba(255,106,61,.28),rgba(139,92,246,.38)),url("${u.replace(/"/g,'%22')}")`;
+      ph.classList.add('on');$('#photoCredit').hidden=false};im.src=u});
+  }
+}
 function skyArt(name){
   let h=2166136261;for(const ch of name)h=Math.imul(h^ch.charCodeAt(0),16777619);
   let a=h>>>0;const rnd=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -1176,7 +1230,7 @@ function renderPVote(){
   const cv=S.phase==='cvote',l=myLoc();$('#qTitle').textContent=cv?'Vote for a city':'Vote for a prompt';
   $('#qRound').textContent=roundLabel()+(!cv&&S.settings.pac&&l&&!S.settings.mystery?' · '+placeName(l).toUpperCase():'');
   const b=S.ballot||[],key=S.phase+S.round+':'+b.map(x=>x.id).join();
-  if(key!==ballotKey){ballotKey=key;$('#ballot').innerHTML=b.map((x,i)=>`<button class="pcard ${x.src}" data-id="${esc(x.id)}" style="animation-delay:${i*80}ms,${i*0.35}s${x.src==='city'?`;background-image:linear-gradient(rgba(7,5,26,.1) 30%,rgba(7,5,26,.8)),url('${skyArt(x.text)}')`:''}"><span>${esc(x.text)}</span><span style="display:flex;align-items:center;gap:8px"><em>${{player:'PLAYER',sug:'SUGGESTED',city:'CITY'}[x.src]||'GAME'}</em><span class="vstack" data-vs="${esc(x.id)}"></span></span></button>`).join('')}
+  if(key!==ballotKey){ballotKey=key;$('#ballot').innerHTML=b.map((x,i)=>`<button class="pcard ${x.src}" data-id="${esc(x.id)}" style="animation-delay:${i*80}ms,${i*0.35}s${x.src==='city'?`;background-image:linear-gradient(rgba(7,5,26,.1) 30%,rgba(7,5,26,.8)),url('${skyArt(x.text)}')`:''}">${x.src==='city'?'<span class="ph"></span>':''}<span>${esc(x.text)}</span><span style="display:flex;align-items:center;gap:8px"><em>${{player:'PLAYER',sug:'SUGGESTED',city:'CITY'}[x.src]||'GAME'}</em><span class="vstack" data-vs="${esc(x.id)}"></span></span></button>`).join('');$('#photoCredit').hidden=true;if(cv)loadCityPhotos()}
   for(const el of $$('#ballot .pcard'))el.classList.toggle('on',el.dataset.id===myPV);
   const n=onPlayers().filter(p=>p.pvoted).length;
   $('#pvStatus').textContent=(myPV?'Voted ✓':'Tap one')+` · ${n}/${onPlayers().length} voted`;
@@ -1302,12 +1356,13 @@ function renderShoot(){
 function renderHostMenu(){
   const others=S.players.filter(p=>p.on&&p.id!==myId),k=JSON.stringify([S.paused,others.map(p=>p.id+p.name)]);
   if($('#hostMenu').dataset.k===k)return;$('#hostMenu').dataset.k=k;
-  $('#hostMenu').innerHTML=`<div class="lbl">Host options</div><button data-h="endShoot">End seek now</button><button data-h="${S.paused?'resume':'pause'}">${S.paused?'Resume':'Pause game'}</button>`+
+  $('#hostMenu').innerHTML=`<div class="lbl">Host options</div><button data-h="endShoot">End seek now</button><button class="warn" data-h="endGame">End game · back to lobby</button><button data-h="${S.paused?'resume':'pause'}">${S.paused?'Resume':'Pause game'}</button>`+
     (others.length?'<div class="lbl">Kick player</div>'+others.map(p=>`<button class="warn" data-h="kick" data-id="${esc(p.id)}">${esc(p.name)}</button>`).join(''):'');
 }
-$('#hostMenu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;hostAction(b.dataset.h,b.dataset.id);$('#hostM').classList.remove('open')});
+$('#hostMenu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.h==='endGame'){if(b.dataset.armed){hostAction('lobby')}else{b.dataset.armed=1;b.textContent='Tap again to end the game';setTimeout(()=>{delete b.dataset.armed;b.textContent='End game · back to lobby'},3000)}return}hostAction(b.dataset.h,b.dataset.id);$('#hostM').classList.remove('open')});
 $('#hostBtn').addEventListener('click',()=>$('#hostM').classList.toggle('open'));
 $('#resume').addEventListener('click',()=>hostAction('resume'));
+$('#endGame').addEventListener('click',e=>{const b=e.currentTarget;if(b.dataset.armed){delete b.dataset.armed;b.textContent='End game';$('#prefs').hidden=true;hostAction('lobby')}else{b.dataset.armed=1;b.textContent='Tap again';setTimeout(()=>{delete b.dataset.armed;b.textContent='End game'},3000)}});
 $('#fsBtn').addEventListener('click',()=>{try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>toast('Fullscreen was blocked. Try F11.'))}catch(e){toast('Press F11 for fullscreen.')}});
 $('#honk').addEventListener('click',()=>send({t:'honk'}));
 function renderRollTile(){
