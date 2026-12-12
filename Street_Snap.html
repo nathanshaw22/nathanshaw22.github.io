@@ -79,12 +79,12 @@ header button{min-height:38px;padding:6px 13px;font-size:14px}
   <div class="hero">
     <div>
       <h1>Go anywhere. Find the shot. <span>Win the vote.</span></h1>
-      <p>Pitch a prompt, vote on it, then drop onto a random street in one of the world's 120 biggest cities. Snap the perfect shot, give it a filter, and let your friends judge.</p>
+      <p>Explore random streets in the world's biggest cities, snap the best shot for the prompt, and let your friends vote.</p>
       <div class="join card">
         <label>Your name<input id="nm" maxlength="20" autocomplete="nickname" placeholder="e.g. Sam"></label>
         <div class="row"><input id="code" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="0000" aria-label="4-digit room code"><button class="blue" id="join">Join game</button></div>
         <div class="or">or</div>
-        <button class="go" id="create">Host a new game</button>
+        <button class="go" id="create">Host a game</button>
         <div class="err" id="homeErr" role="alert"></div>
       </div>
     </div>
@@ -104,10 +104,10 @@ header button{min-height:38px;padding:6px 13px;font-size:14px}
     </svg>
   </div>
   <div class="how">
-    <div><i>STEP 1</i><b>Pitch</b>Everyone suggests a prompt. Three more come from the game, then you vote on which one to play.</div>
-    <div><i>STEP 2</i><b>Hunt</b>Spawn on a random street in a megacity and explore against the clock. Use a time save for +30 seconds.</div>
-    <div><i>STEP 3</i><b>Snap</b>One click grabs your view. Crop it any way you like, add a filter, submit.</div>
-    <div><i>STEP 4</i><b>Judge</b>Snaps go up without names. Results are revealed from last place up, and every vote is a point.</div>
+    <div><i>1</i><b>Prompt</b>Vote on what to hunt for.</div>
+    <div><i>2</i><b>Hunt</b>Explore a random street before time runs out.</div>
+    <div><i>3</i><b>Snap</b>Take as many shots as you like. Submit your best.</div>
+    <div><i>4</i><b>Vote</b>Rank your top 3. Most points wins.</div>
   </div>
 </div></section>
 
@@ -129,6 +129,9 @@ header button{min-height:38px;padding:6px 13px;font-size:14px}
 .vstack .av{position:relative}.vstack .av i{position:absolute;right:-5px;bottom:-5px;width:16px;height:16px;border-radius:50%;background:var(--hot);color:#fff;font:800 10px/16px Rubik,sans-serif;font-style:normal;text-align:center;border:1.5px solid var(--card)}
 .rbtns{display:flex;gap:6px}.rbtns .rb{min-height:40px;padding:8px 14px}.rbtns .rb.on{background:linear-gradient(135deg,var(--hot),var(--hot2));color:#fff;border-color:transparent}
 .shot .rk{position:absolute;top:10px;left:10px;z-index:2;background:var(--hot);color:#fff;font-weight:900;border-radius:99px;padding:5px 12px;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.4);animation:pop .3s}
+.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}.tabs button.on{background:linear-gradient(135deg,var(--hot),var(--hot2));color:#fff;border-color:transparent}
+.outs{margin-top:14px}.outs summary{cursor:pointer;font-weight:700;color:var(--mute);padding:8px 0}.outs .gal{margin-top:10px}
+.ctl{display:grid;gap:4px;justify-items:center}.ctl>span{font-size:12px;font-weight:700;color:var(--mute);white-space:nowrap}
 .quota{background:var(--hot);color:#fff;border-radius:99px;padding:6px 14px;font-weight:800;font-size:14px;white-space:nowrap}
 .plist .tag{margin-left:auto;font-size:12px;font-weight:700;color:var(--mute)}
 .plist li.off{opacity:.5}
@@ -151,10 +154,10 @@ details.key summary{font-weight:700;cursor:pointer}
 <section id="s-lobby" class="screen pad" hidden><div class="wrap">
   <div class="lob">
     <div class="card codebox">
-      <div class="small mute">Join with code</div>
+      <div class="small mute">Room code</div>
       <div class="bigcode" id="bigCode">----</div>
       <div class="qr" id="qr" title="Scan to join"></div>
-      <button id="copy" style="min-height:38px;padding:6px 14px;font-size:14px">Copy invite link</button>
+      <button id="copy" style="min-height:38px;padding:6px 14px;font-size:14px">Copy link</button>
       <ul class="plist" id="plist"></ul>
     </div>
     <div class="card">
@@ -163,31 +166,30 @@ details.key summary{font-weight:700;cursor:pointer}
         <fieldset><legend>Mode</legend><div class="presets" id="presets"></div></fieldset>
         <div class="trio">
           <label>Rounds<select name="rounds"></select></label>
-          <label>Time to hunt<select name="shoot"><option value="60">1 min</option><option value="90">1.5 min</option><option value="120">2 min</option><option value="180">3 min</option><option value="240">4 min</option><option value="300">5 min</option><option value="480">8 min</option><option value="600">10 min</option><option value="0">No limit</option></select></label>
-          <label>Photos each player submits<select name="photos"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="0">Unlimited</option></select></label>
-          <label>Time saves (+30 s) per player<select name="saves"><option value="0">None</option><option value="1">1 per game</option><option value="2">2 per game</option><option value="3">3 per game</option><option value="5">5 per game</option><option value="99">Unlimited</option></select></label>
-          <label>Time to pitch prompts<select name="pitch"><option value="20">20 s</option><option value="30">30 s</option><option value="45">45 s</option><option value="60">1 min</option></select></label>
-          <label>Time to pick your best<select name="pick"><option value="10">10 s</option><option value="15">15 s</option><option value="20">20 s</option><option value="30">30 s</option></select></label>
-          <label>Time to vote on snaps<select name="vote"><option value="30">30 s</option><option value="45">45 s</option><option value="60">1 min</option><option value="90">1.5 min</option><option value="0">No limit</option></select></label>
+          <label>Hunt time<select name="shoot"><option value="60">1 min</option><option value="90">1.5 min</option><option value="120">2 min</option><option value="180">3 min</option><option value="240">4 min</option><option value="300">5 min</option><option value="480">8 min</option><option value="600">10 min</option><option value="0">No limit</option></select></label>
+          <label>Photos to submit<select name="photos"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="0">Unlimited</option></select></label>
+          <label>Time saves per player<select name="saves"><option value="0">None</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="5">5</option><option value="99">Unlimited</option></select></label>
+          <label>Pitch time<select name="pitch"><option value="20">20 s</option><option value="30">30 s</option><option value="45">45 s</option><option value="60">1 min</option></select></label>
+          <label>Pick time<select name="pick"><option value="10">10 s</option><option value="15">15 s</option><option value="20">20 s</option><option value="30">30 s</option></select></label>
+          <label>Vote time<select name="vote"><option value="30">30 s</option><option value="45">45 s</option><option value="60">1 min</option><option value="90">1.5 min</option><option value="0">No limit</option></select></label>
         </div>
         <fieldset><legend>Cities</legend><div class="grid2" id="regions"></div>
           <div class="trio" style="margin-top:10px">
-            <label>Which cities<select name="top"><option value="120">All 120</option><option value="60">Top 60</option><option value="30">Top 30</option><option value="10">Top 10</option></select></label>
-            <label>Spawn spread<select name="spread"><option value="1609">Downtown (1 mile)</option><option value="4023">City (2.5 miles)</option><option value="8047">Whole metro (5 miles)</option></select></label>
+            <label>City pool<select name="top"><option value="120">All 120</option><option value="60">Top 60</option><option value="30">Top 30</option><option value="10">Top 10</option></select></label>
+            <label>Spawn area<select name="spread"><option value="1609">Downtown (1 mile)</option><option value="4023">City (2.5 miles)</option><option value="8047">Whole metro (5 miles)</option></select></label>
           </div>
-          <label class="ck" style="margin-top:8px"><input type="checkbox" name="same"> Everyone gets the same city each round</label>
-          <label class="ck"><input type="checkbox" name="mystery"> Mystery mode: hide the city name until the reveal</label>
-          <label class="lab" style="margin-top:6px">Your own places, one per line as <b>Name, latitude, longitude</b>
+          <label class="ck" style="margin-top:8px"><input type="checkbox" name="same"> Same city for everyone</label>
+          <label class="ck"><input type="checkbox" name="mystery"> Hide city name</label>
+          <label class="lab" style="margin-top:6px">Custom places <span class="mute">(name, lat, lng · one per line)</span>
           <textarea name="places" placeholder="Grandma's town, 45.4215, -75.6972"></textarea></label>
         </fieldset>
         <fieldset><legend>Prompts</legend><div class="grid2" id="std"></div>
-          <label class="lab" style="margin-top:6px">Add your own to the list, one per line
+          <label class="lab" style="margin-top:6px">Custom prompts <span class="mute">(one per line)</span>
           <textarea name="myprompts" placeholder="Best pizza place"></textarea></label>
-          <label class="ck" style="margin-top:8px"><input type="checkbox" name="pp"> Player prompts: before each round, everyone can pitch a prompt and the group votes on a ballot of at least 5</label>
-          <p class="small mute" style="margin:2px 0 0 30px">When this is off, each round gets a random prompt from the list above.</p>
+          <label class="ck" style="margin-top:8px"><input type="checkbox" name="pp"> Players pitch prompts <span class="small mute">(off = random from the list)</span></label>
         </fieldset>
-        <details class="key"><summary>Optional: guaranteed Street View with a Google Maps key</summary>
-          <p class="small">Without a key, the game uses Google's free embedded Street View. A random spawn can land where there's no imagery: with one-click snaps on, the game notices and moves you, otherwise press New spot. With a key that has the <b>Maps JavaScript API</b> enabled, every spawn lands on a real street. The key is shared with everyone in the room, so restrict it to your site's address in Google Cloud.</p>
+        <details class="key"><summary>Google Maps key <span class="mute" style="font-weight:500">(optional)</span></summary>
+          <p class="small">Every spawn lands on Street View. Needs the Maps JavaScript API. Players can see the key, so restrict it to your site.</p>
           <input name="key" placeholder="AIza..." autocomplete="off" spellcheck="false">
         </details>
       </form>
@@ -217,18 +219,18 @@ details.key summary{font-weight:700;cursor:pointer}
 </style>
 <section id="s-pitch" class="screen pad" hidden><div class="wrap narrow">
   <div class="bar"><div class="prompt"><small id="kRound"></small>Pitch a prompt</div><div class="timer" id="kTimer">--:--</div></div>
-  <p class="mute" style="font-size:18px;margin:0">What should everyone hunt for this round? Your idea goes on the ballot with three from the game, and then everyone votes.</p>
-  <div class="pitchbox"><input id="pitchIn" maxlength="80" placeholder="e.g. Best place to film a music video" autocomplete="off"><button class="go" id="pitchGo">Add to ballot</button><button id="pitchSkip">Skip</button></div>
+  <p class="mute" style="font-size:18px;margin:0">Suggest what to hunt for. Everyone votes next.</p>
+  <div class="pitchbox"><input id="pitchIn" maxlength="80" placeholder="e.g. Best music video spot" autocomplete="off"><button class="go" id="pitchGo">Submit</button><button id="pitchSkip">Skip</button></div>
   <p class="status" id="pitchStatus"></p>
-  <div class="mini" id="pitchWho"></div>
-  <div class="startbar" style="margin-top:18px"><button id="endPitch" hidden>Close pitching</button></div>
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="small mute">Pitched</span><div class="mini" id="pitchWho"></div></div>
+  <div class="startbar" style="margin-top:18px"><button id="endPitch" hidden>End pitching</button></div>
 </div></section>
 
 <section id="s-pvote" class="screen pad" hidden><div class="wrap">
-  <div class="bar"><div class="prompt"><small id="qRound"></small>Pick this round's prompt</div><div class="timer" id="qTimer">--:--</div></div>
+  <div class="bar"><div class="prompt"><small id="qRound"></small>Vote for a prompt</div><div class="timer" id="qTimer">--:--</div></div>
   <p class="status" id="pvStatus"></p>
   <div class="ballot" id="ballot"></div>
-  <div class="startbar" style="margin-top:18px"><button id="endPV" hidden>Lock it in</button></div>
+  <div class="startbar" style="margin-top:18px"><button id="endPV" hidden>End vote</button></div>
 </div></section>
 
 <style>
@@ -260,10 +262,10 @@ details.key summary{font-weight:700;cursor:pointer}
 <section id="s-play" class="screen" hidden>
   <div class="hud">
     <div class="prompt"><small id="pRound"></small><span id="pText"></span></div>
-    <div class="mini" id="who"></div>
-    <span class="quota" id="quota"></span>
-    <button id="ext" title="Add 30 seconds for everyone">+0:30</button>
-    <div class="timer" id="pTimer">--:--</div>
+    <div class="ctl"><span>Shots taken</span><div class="mini" id="who"></div></div>
+    <div class="ctl"><span>Submit</span><b class="quota" id="quota"></b></div>
+    <div class="ctl" id="extBox"><span id="extLbl">Time save</span><button id="ext" title="Adds 30 seconds for everyone">+0:30</button></div>
+    <div class="ctl"><span>Time left</span><div class="timer" id="pTimer">--:--</div></div>
   </div>
   <div class="viewer" id="viewer"></div>
   <div class="dock">
@@ -317,7 +319,7 @@ details.key summary{font-weight:700;cursor:pointer}
     <div class="chips" id="aspects"></div>
     <div class="chips" id="filters"></div>
     <div class="edrow"><input type="text" id="cap" maxlength="100" placeholder="Caption (optional)"><label class="ck"><input type="checkbox" id="vig"> Vignette</label></div>
-    <div class="edrow"><button class="ghost" id="edCancel">Discard</button><span style="flex:1"></span><span class="small" style="opacity:.6">Drag the edges to crop, or drag on the photo to draw a new crop. Enter to submit.</span><button class="go" id="edSubmit" style="font-size:18px;padding:12px 30px">Submit snap</button></div>
+    <div class="edrow"><button class="ghost" id="edCancel">Discard</button><span style="flex:1"></span><span class="small" style="opacity:.6">Drag edges to crop · Enter to save</span><button class="go" id="edSubmit" style="font-size:18px;padding:12px 30px">Submit snap</button></div>
   </div>
 </div>
 
@@ -357,7 +359,7 @@ details.key summary{font-weight:700;cursor:pointer}
 <section id="s-pick" class="screen pad" hidden><div class="wrap" style="max-width:1500px">
   <div class="bar"><div class="prompt"><small id="kpRound"></small>Pick your best</div><div class="timer" id="kpTimer">--:--</div></div>
   <p class="status" id="pickStatus" style="font-size:18px"></p>
-  <div class="startbar" style="margin-bottom:16px"><button class="go" id="lockIn" style="font-size:18px;padding:12px 28px">Lock in</button><div class="mini" id="pickWho"></div><button id="endPick" hidden style="margin-left:auto">Close picking</button></div>
+  <div class="startbar" style="margin-bottom:16px"><button class="go" id="lockIn" style="font-size:18px;padding:12px 28px">Lock in</button><span class="small mute">Locked in</span><div class="mini" id="pickWho"></div><button id="endPick" hidden style="margin-left:auto">End picking</button></div>
   <div class="roll" id="roll"></div>
 </div></section>
 
@@ -368,13 +370,13 @@ details.key summary{font-weight:700;cursor:pointer}
   </div>
   <p class="status" id="vStatus"></p>
   <div class="gal" id="vgal"></div>
-  <div class="startbar" style="margin-top:18px"><button id="endVote" hidden>Reveal now</button></div>
+  <div class="startbar" style="margin-top:18px"><button id="endVote" hidden>End vote</button></div>
 </div></section>
 
 <section id="s-reveal" class="screen pad" hidden><div class="wrap" style="max-width:1500px">
   <div class="bar"><div class="prompt"><small id="rRound"></small><span id="rText"></span></div></div>
   <div class="wide">
-    <div class="gal" id="rgal"></div>
+    <div><div class="tabs" id="rtabs" hidden><button data-t="sub" class="on">Submitted</button><button data-t="un">Unsubmitted <span id="unN"></span></button></div><div class="gal" id="rgal"></div><div class="gal" id="ugal" hidden></div></div>
     <div class="card"><h3>Scores</h3><div class="board" id="rboard"></div>
       <button class="go" id="next" style="width:100%;margin-top:16px" hidden>Next round</button>
       <p class="small mute" id="waitHost"></p>
@@ -394,7 +396,7 @@ details.key summary{font-weight:700;cursor:pointer}
   <h1 style="font-size:clamp(34px,5vw,56px);text-align:center;min-height:1.1em" id="fTitle"></h1>
   <div class="podium" id="podium"></div>
   <div class="card" style="max-width:640px;margin:0 auto"><div class="board" id="fboard"></div>
-    <button class="go" id="again" style="width:100%;margin-top:16px" hidden>Play again with these settings</button></div>
+    <button class="go" id="again" style="width:100%;margin-top:16px" hidden>Play again</button></div>
   <div class="album" id="album"></div>
 </div></section>
 
@@ -562,8 +564,8 @@ const REGIONS={as:'Asia',eu:'Europe',na:'North America',la:'Latin America & Cari
 /* ---------- Standard prompts ---------- */
 const STD=['Best landscape','Funniest moment','Weirdest object','Best album cover','Most beautiful building','Best street art','Coolest vehicle','Best animal sighting','Most chaotic scene','Best sky'];
 const PRESETS={
-  classic:{name:'Classic',desc:'10 rounds · 3 min · 2 photos',v:{rounds:10,shoot:180,photos:2,saves:2,pitch:30,pick:15,vote:45}},
-  quick:{name:'Quick',desc:'5 rounds · 90 s · 1 photo',v:{rounds:5,shoot:90,photos:1,saves:1,pitch:20,pick:10,vote:30}},
+  classic:{name:'Classic',desc:'10 rounds · 3 min · 2 photos',v:{rounds:10,shoot:180,photos:2,saves:2,pitch:30,pick:20,vote:45}},
+  quick:{name:'Quick',desc:'5 rounds · 90 s · 1 photo',v:{rounds:5,shoot:90,photos:1,saves:1,pitch:20,pick:20,vote:30}},
   marathon:{name:'Marathon',desc:'15 rounds · 5 min · 3 photos',v:{rounds:15,shoot:300,photos:3,saves:3,pitch:45,pick:20,vote:60}},
   custom:{name:'Custom',desc:'Your own mix',v:null}
 };
@@ -590,7 +592,7 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const maxPhotos=st=>+st.photos||MAX_UNLIMITED;
 
 /* ---------- Theme ---------- */
-function setThemeBtn(){const n=document.documentElement.dataset.theme!=='day';$('#theme').textContent=n?'Night':'Day';$('#theme').title='Switch to '+(n?'day':'night')+' colours'}
+function setThemeBtn(){const n=document.documentElement.dataset.theme!=='day';$('#theme').textContent=n?'Light mode':'Dark mode';$('#theme').title='Switch colours'}
 setThemeBtn();
 $('#theme').addEventListener('click',()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==='day'?'night':'day';ls.set('ss-theme',r.dataset.theme);setThemeBtn()});
 
@@ -613,7 +615,7 @@ const sfx={ctx:null,muted:ls.get('ss-mute')==='1',
 };
 document.addEventListener('pointerdown',()=>sfx.init(),{capture:true});
 document.addEventListener('keydown',()=>sfx.init(),{capture:true});
-function setMuteBtn(){$('#mute').textContent=sfx.muted?'Sound off':'Sound on';$('#mute').setAttribute('aria-pressed',String(sfx.muted))}
+function setMuteBtn(){$('#mute').textContent=sfx.muted?'Unmute':'Mute';$('#mute').setAttribute('aria-pressed',String(sfx.muted))}
 setMuteBtn();
 $('#mute').addEventListener('click',()=>{sfx.muted=!sfx.muted;ls.set('ss-mute',sfx.muted?'1':'0');setMuteBtn()});
 
@@ -632,14 +634,14 @@ function confetti(){
 let myId=ss.get('ss-id');if(!myId){myId=rid(10);ss.set('ss-id',myId)}
 let myName='',isHost=false,peer=null,hostConn=null,S=null,H=null;
 const conns=new Map();
-const G={};const mine={};
+const G={};const mine={};const X={};
 const DEFAULTS={preset:'classic',...PRESETS.classic.v,regions:Object.keys(REGIONS),top:120,same:true,mystery:false,spread:4023,std:STD.map((_,i)=>i),pp:true,myprompts:'',places:'',key:''};
 
 /* ---------- Host logic ---------- */
 function newHost(code){
-  let saved={};try{saved=JSON.parse(ls.get('ss-settings5')||'{}')}catch(e){}
+  let saved={};try{saved=JSON.parse(ls.get('ss-settings6')||'{}')}catch(e){}
   return {code,phase:'lobby',round:0,settings:{...DEFAULTS,...saved},players:new Map(),prompt:'',pwin:0,locs:{},deadline:null,timer:null,
-    pitches:new Map(),pready:new Set(),ballot:[],pvotes:new Map(),subs:new Map(),ready:new Set(),locked:new Set(),shots:new Map(),votes:new Map(),saves:new Map(),items:[],results:null,history:[],bagP:[],bagC:[]};
+    pitches:new Map(),pready:new Set(),ballot:[],pvotes:new Map(),subs:new Map(),ready:new Set(),locked:new Set(),shots:new Map(),extras:new Map(),votes:new Map(),saves:new Map(),items:[],results:null,history:[],bagP:[],bagC:[]};
 }
 function pub(){
   const lim=+H.settings.saves;
@@ -662,7 +664,7 @@ function setTimer(ms,fn,grace=0){clearTimeout(H.timer);H.deadline=ms>0?Date.now(
 function startGame(){for(const p of H.players.values())p.score=0;H.history=[];H.round=0;H.bagP=[];H.bagC=[];H.saves=new Map();nextRound()}
 function nextRound(){
   H.round++;H.prompt='';H.pwin=0;H.pitches=new Map();H.pready=new Set();H.ballot=[];H.pvotes=new Map();
-  H.subs=new Map();H.ready=new Set();H.locked=new Set();H.shots=new Map();H.votes=new Map();H.items=[];H.results=null;
+  H.subs=new Map();H.ready=new Set();H.locked=new Set();H.shots=new Map();H.extras=new Map();H.votes=new Map();H.items=[];H.results=null;
   if(H.settings.same)H.locs={all:pickCity()};else{H.locs={};for(const p of active())H.locs[p.id]=pickCity()}
   if(H.settings.pp){H.phase='pitch';setTimer(+H.settings.pitch*1000,endPitch,600)}
   else{H.prompt=draw('bagP',promptPool());H.phase='intro';setTimer(INTRO_MS,beginShoot)}
@@ -698,6 +700,7 @@ function endPick(){
 }
 const voters=()=>active().filter(p=>H.items.some(i=>i.owner!==p.id));
 const PTS=[3,2,1];
+function extrasMsg(){const items=[];for(const [pid,arr] of H.extras){const p=H.players.get(pid);for(const it of arr)items.push({name:p?p.name:'?',...it})}return {t:'extras',round:H.round,items}}
 const needVotes=pid=>Math.min(3,H.items.filter(i=>i.owner!==pid).length);
 const votedFull=pid=>{const a=H.votes.get(pid);return !!a&&a.length>=needVotes(pid)&&a.length>0};
 function endVote(){
@@ -708,6 +711,7 @@ function endVote(){
   H.results=H.items.map(i=>({eid:i.eid,owner:i.owner,name:(H.players.get(i.owner)||{}).name||'?',cap:i.cap,loc:i.loc,votes:count[i.eid]||0,win:top>0&&(count[i.eid]||0)===top})).sort((a,b)=>b.votes-a.votes);
   H.history.push({round:H.round,prompt:H.prompt,results:H.results});
   H.phase='reveal';push();
+  sendAll(extrasMsg());
 }
 function checkDone(){
   const a=active();if(!a.length)return;
@@ -727,6 +731,7 @@ function hostHandle(pid,m,conn){
     if(conn){conn.pid=m.id;conns.set(m.id,conn)}
     if(H.phase!=='lobby'&&H.phase!=='final'&&!H.settings.same&&!H.locs[m.id])H.locs[m.id]=pickCity();
     push();if(isNew&&H.phase==='lobby')sendAll({t:'fx',k:'join',name:p.name});
+    if(H.phase==='reveal')sendTo(m.id,extrasMsg());
     if((H.phase==='vote'||H.phase==='reveal')&&H.items.length)sendTo(m.id,{t:'gallery',round:H.round,items:H.items.map(i=>({eid:i.eid,img:i.img,cap:i.cap})),mine:H.items.filter(i=>i.owner===m.id).map(i=>i.eid)});
     return;
   }
@@ -745,6 +750,11 @@ function hostHandle(pid,m,conn){
     for(const it of list){const img=safeImg(it&&it.img);if(!img)continue;size+=img.length;if(size>16e6)break;const l=it.loc||{};
       out.push({img,cap:clean(it.cap,100),loc:{n:clean(l.n,40),c:clean(l.c,40),lat:+l.lat||0,lng:+l.lng||0}})}
     H.subs.set(pid,out);H.locked.add(pid);push();checkDone();
+  }else if(m.t==='extras'&&(H.phase==='pick'||H.phase==='vote')){
+    const out=[];let size=0;
+    for(const it of (Array.isArray(m.items)?m.items:[]).slice(0,40)){const img=safeImg(it&&it.img);if(!img)continue;size+=img.length;if(size>15e6)break;const l=it.loc||{};
+      out.push({img,cap:clean(it.cap,100),loc:{n:clean(l.n,40),c:clean(l.c,40),lat:+l.lat||0,lng:+l.lng||0}})}
+    H.extras.set(pid,out);
   }else if(m.t==='unlock'&&H.phase==='pick'){
     H.locked.delete(pid);push();
   }else if(m.t==='vote'&&H.phase==='vote'){
@@ -771,7 +781,7 @@ function hostAction(a){
 /* ---------- Networking (PeerJS: the host's browser is the server) ---------- */
 function startHost(){
   isHost=true;const code=roomCode();H=newHost(code);
-  cover('Creating your room...','');
+  cover('Creating room…','');
   peer=new Peer(PREFIX+code,{debug:1});
   peer.on('open',()=>{uncover();H.players.set(myId,{id:myId,name:myName,score:0,on:true});history.replaceState(null,'','#'+code);push()});
   peer.on('connection',c=>{
@@ -782,20 +792,20 @@ function startHost(){
   peer.on('error',e=>{
     if(e.type==='unavailable-id'&&H.phase==='lobby'&&!conns.size){peer.destroy();startHost();return}
     if(e.type==='peer-unavailable')return;
-    if(H.players.size<=1)cover('Could not create a room',(e.type||'')+': check your internet connection and try again.',true);else toast('Connection hiccup: '+(e.type||'error'));
+    if(H.players.size<=1)cover('Couldn\'t create a room','Check your connection and try again.',true);else toast('Connection hiccup: '+(e.type||'error'));
   });
 }
 function startClient(code){
-  isHost=false;cover('Joining '+code+'...','Looking for the host.');
+  isHost=false;cover('Joining '+code+'…','');
   peer=new Peer({debug:1});
-  const fail=setTimeout(()=>{if(!S)cover('Could not join','No game answered at '+code+'. Check the code, and make sure the host still has the game open.',true)},15000);
+  const fail=setTimeout(()=>{if(!S)cover('Couldn\'t join','No game at '+code+'. Check the code.',true)},15000);
   peer.on('open',()=>{
     const c=peer.connect(PREFIX+code,{reliable:true});hostConn=c;
     c.on('open',()=>c.send({t:'join',id:myId,name:myName}));
     c.on('data',m=>{if(m&&m.t==='state'){clearTimeout(fail);uncover()}onMsg(m)});
-    c.on('close',()=>cover('The host left','The game ended because the host closed their page.',true));
+    c.on('close',()=>cover('Game ended','The host left.',true));
   });
-  peer.on('error',e=>{if(e.type==='peer-unavailable'){clearTimeout(fail);cover('Room not found','No game is running with the code '+code+'.',true)}else if(!S){cover('Could not connect',(e.type||'error')+'. Some strict networks block peer-to-peer games; try another network.',true)}});
+  peer.on('error',e=>{if(e.type==='peer-unavailable'){clearTimeout(fail);cover('Room not found','No game at '+code+'.',true)}else if(!S){cover('Couldn\'t connect','Try another network.',true)}});
   peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
 }
 function send(m){if(isHost)hostHandle(myId,m);else if(hostConn&&hostConn.open)hostConn.send(m);else toast('Not connected to the host')}
@@ -803,6 +813,7 @@ function onMsg(m){
   if(!m||typeof m!=='object')return;
   if(m.t==='state'&&!isHost)applyState(m.s);
   else if(m.t==='gallery'){if(Array.isArray(m.items))for(const i of m.items)if(i&&typeof i.eid==='string')G[i.eid]={img:safeImg(i.img),cap:clean(i.cap,100)};mine[m.round]=Array.isArray(m.mine)?m.mine:[];if(S)render()}
+  else if(m.t==='extras'){if(Array.isArray(m.items))X[m.round]=m.items.map(i=>({name:clean(i.name),img:safeImg(i.img),cap:clean(i.cap,100),loc:i.loc&&typeof i.loc==='object'?{n:clean(i.loc.n,40),c:clean(i.loc.c,40),lat:+i.loc.lat||0,lng:+i.loc.lng||0}:null}));if(S)render()}
   else if(m.t==='fx'){
     if(m.k==='extend'){sfx.extend();toast('+0:30 · '+clean(m.name)+' used a time save');cue={...cue,60:0,30:0,up:0,last:0,auto:0}}
     else if(m.k==='join')sfx.pop();
@@ -824,18 +835,18 @@ function onPhase(ph,prev){
   $('#urgent').hidden=true;$('#big').hidden=true;
   if(ph==='pick'&&ed&&!$('#ed').hidden)edSubmit(true);
   if(ph!=='shoot'&&ph!=='intro'&&ph!=='pick')closeEditor();
-  if(ph==='lobby'){for(const k in G)delete G[k];for(const k in mine)delete mine[k];vgalKey='';revealKey='';finalKey=''}
+  if(ph==='lobby'){for(const k in G)delete G[k];for(const k in mine)delete mine[k];for(const k in X)delete X[k];albumKey='';vgalKey='';revealKey='';finalKey=''}
   if(ph==='pitch'){myPV=null;$('#pitchIn').value='';$('#pitchStatus').textContent='';slam(`<div class="k">ROUND</div><div class="h">${S.round} / ${S.total}</div>`,'',1300);sfx.whoosh();setTimeout(()=>{if(S.phase==='pitch'&&$('#intro').hidden)$('#pitchIn').focus()},1400)}
-  if(ph==='pvote'){slam('<div class="k">THE BALLOT IS IN</div><div class="h">Vote!</div>','',1000);sfx.whoosh()}
+  if(ph==='pvote'){slam('<div class="h">Vote!</div>','',900);sfx.whoosh()}
   if(ph==='intro'){resetShoot();playIntro(S.remain)}
   if(ph==='shoot'){if(prev==='intro'){slam('<div class="h">GO!</div>','go',800);sfx.go()}}
   if(ph==='pick'){startPick();if(prev==='shoot'){slam('<div class="k">HUNT OVER</div><div class="h">Pick your best</div>','',1100);sfx.whoosh()}}
-  if(ph==='vote'){slam('<div class="k">TIME TO JUDGE</div><div class="h">Vote!</div>','',1100);sfx.whoosh()}
+  if(ph==='vote'){slam('<div class="h">Vote!</div>','',1000);sfx.whoosh()}
 }
 function playIntro(remain){
   const start=performance.now()-(INTRO_MS-(remain??INTRO_MS)),l=myLoc(),place=placeName(l,S.settings.mystery);
   const steps=[[0,()=>{slam(`<div class="k">${S.settings.pp?`THE WINNING PROMPT${S.pwin?` · ${S.pwin} VOTE${S.pwin===1?'':'S'}`:''}`:`ROUND ${S.round} OF ${S.total}`}</div><div class="h" style="font-size:clamp(36px,6.5vw,80px);max-width:15ch;margin:14px auto 0">${esc(S.prompt)}</div>`,'',0);sfx.fanfare()}],
-    [1900,()=>{slam(`<div class="k">YOU'RE DROPPING INTO</div><div class="h" style="font-size:clamp(40px,7vw,90px);margin-top:10px">${esc(place)}</div><div class="k" style="margin-top:22px">${+S.settings.photos?`SHOOT AS MUCH AS YOU LIKE · YOU SUBMIT YOUR BEST ${S.settings.photos}`:'SHOOT AS MUCH AS YOU LIKE'}</div>`,'',0);sfx.whoosh()}],
+    [1900,()=>{slam(`<div class="k">YOU'RE DROPPING INTO</div><div class="h" style="font-size:clamp(40px,7vw,90px);margin-top:10px">${esc(place)}</div><div class="k" style="margin-top:22px">${+S.settings.photos?`SUBMIT YOUR BEST ${S.settings.photos}`:'SUBMIT AS MANY AS YOU LIKE'}</div>`,'',0);sfx.whoosh()}],
     [3300,()=>{slam('<div class="c">3</div>','',0);sfx.count()}],[4200,()=>{slam('<div class="c">2</div>','',0);sfx.count()}],[5100,()=>{slam('<div class="c">1</div>','',0);sfx.count()}]];
   (playIntro.timers||[]).forEach(clearTimeout);playIntro.timers=[];
   const now=performance.now()-start;let last=null;
@@ -880,7 +891,7 @@ function readForm(){
     myprompts:form.myprompts.value.slice(0,4000),places:form.places.value.slice(0,4000),key:form.key.value.trim().slice(0,100)};
   for(const k of PKEYS)st[k]=+form[k].value;st.preset=matchPreset(st);return st;
 }
-function saveSettings(st){H.settings=st;ls.set('ss-settings5',JSON.stringify(st));H.bagP=[];H.bagC=[];clearTimeout(form.t);form.t=setTimeout(push,200)}
+function saveSettings(st){H.settings=st;ls.set('ss-settings6',JSON.stringify(st));H.bagP=[];H.bagC=[];clearTimeout(form.t);form.t=setTimeout(push,200)}
 form.addEventListener('input',()=>{if(!isHost||!H||H.phase!=='lobby')return;saveSettings(readForm());fillForm(H.settings)});
 $('#presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!isHost||!H||H.phase!=='lobby')return;const p=PRESETS[b.dataset.p];const st={...readForm(),...(p.v||{}),preset:b.dataset.p};saveSettings(st);fillForm(st)});
 const baseLink=()=>location.origin+location.pathname.replace(/index\.html?$/i,'');
@@ -892,12 +903,12 @@ function renderLobby(){
   $('#plist').innerHTML=S.players.map(p=>`<li class="${p.on?'':'off'}">${avatar(p)}<span>${esc(p.name)}</span><span class="tag">${p.id===S.host?'HOST':p.id===myId?'YOU':''}</span></li>`).join('');
   fillForm(S.settings);
   for(const el of form.elements)el.disabled=!isHost;
-  $('#setTitle').textContent=isHost?'Game settings':'Game settings (the host picks)';
+  $('#setTitle').textContent=isHost?'Settings':'Settings (host only)';
   $('#start').hidden=!isHost;
   const n=onPlayers().length;
-  $('#startNote').textContent=isHost?`${n} player${n===1?'':'s'} · ${cityPool().length} cities`+(n<2?' · voting needs 2+ players':''):'Waiting for the host to start...';
+  $('#startNote').textContent=isHost?`${n} player${n===1?'':'s'}`+(n<2?' · voting needs 2+':''):'Waiting for host…';
 }
-$('#copy').addEventListener('click',async()=>{const v=baseLink()+'#'+(S?S.code:'');try{await navigator.clipboard.writeText(v);toast('Invite link copied')}catch(e){toast('Could not copy. Share the code instead.')}});
+$('#copy').addEventListener('click',async()=>{const v=baseLink()+'#'+(S?S.code:'');try{await navigator.clipboard.writeText(v);toast('Link copied')}catch(e){toast('Couldn\'t copy. Share the code.')}});
 
 /* ---------- Pitch & prompt vote ---------- */
 function renderPitch(){
@@ -905,10 +916,10 @@ function renderPitch(){
   const m=me();
   $('#pitchWho').innerHTML=onPlayers().map(p=>`<span class="${p.pitched?'y':''}">${esc(p.name)}${p.pitched?' ✓':''}</span>`).join('');
   $('#endPitch').hidden=!isHost;
-  if(m.pitched&&!$('#pitchStatus').textContent)$('#pitchStatus').textContent='Done. You can still change your pitch until time runs out.';
+  if(m.pitched&&!$('#pitchStatus').textContent)$('#pitchStatus').textContent='Pitched ✓';
 }
 function doPitch(skip){const t=skip?'':clean($('#pitchIn').value,80);if(!skip&&!t){$('#pitchIn').focus();return}send({t:'pitch',text:t});sfx.pop();
-  $('#pitchStatus').textContent=t?`On the ballot: "${t}". You can change it until time runs out.`:'Skipped. The game prompts are on the ballot.'}
+  $('#pitchStatus').textContent=t?`Pitched: "${t}" ✓`:'Skipped'}
 $('#pitchGo').addEventListener('click',()=>doPitch(false));
 $('#pitchSkip').addEventListener('click',()=>doPitch(true));
 $('#pitchIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();doPitch(false)}});
@@ -917,10 +928,10 @@ let ballotKey='';
 function renderPVote(){
   $('#qRound').textContent=roundLabel();
   const b=S.ballot||[],key=S.round+':'+b.map(x=>x.id).join();
-  if(key!==ballotKey){ballotKey=key;$('#ballot').innerHTML=b.map((x,i)=>`<button class="pcard ${x.src}" data-id="${esc(x.id)}" style="animation-delay:${i*80}ms"><span>${esc(x.text)}</span><span style="display:flex;align-items:center;gap:8px"><em>${x.src==='player'?'PLAYER PITCH':'GAME PROMPT'}</em><span class="vstack" data-vs="${esc(x.id)}"></span></span></button>`).join('')}
+  if(key!==ballotKey){ballotKey=key;$('#ballot').innerHTML=b.map((x,i)=>`<button class="pcard ${x.src}" data-id="${esc(x.id)}" style="animation-delay:${i*80}ms"><span>${esc(x.text)}</span><span style="display:flex;align-items:center;gap:8px"><em>${x.src==='player'?'PLAYER':'GAME'}</em><span class="vstack" data-vs="${esc(x.id)}"></span></span></button>`).join('')}
   for(const el of $$('#ballot .pcard'))el.classList.toggle('on',el.dataset.id===myPV);
   const n=onPlayers().filter(p=>p.pvoted).length;
-  $('#pvStatus').textContent=(myPV?'Vote in. You can still change it. ':'Tap the prompt you want to play. ')+`${n}/${onPlayers().length} voted.`;
+  $('#pvStatus').textContent=(myPV?'Voted ✓':'Tap one')+` · ${n}/${onPlayers().length} voted`;
   $('#endPV').hidden=!isHost;
   renderLive('#ballot');
 }
@@ -941,7 +952,7 @@ function setupViewer(reroll,tries=0){
   view.loc={...base,lat:p.lat,lng:p.lng};
   $('#viewer').innerHTML=`<iframe title="Street View" allowfullscreen referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?layer=c&cbll=${p.lat.toFixed(6)},${p.lng.toFixed(6)}&cbp=11,${hd},0,0,0&output=svembed"></iframe>`;
   $('#openMaps').href=mapsLink(view.loc);
-  $('#vhint').textContent=capOn()?'Random street. No imagery? You will be moved automatically.':'Grey screen? No Street View here, so hit New spot.';
+  $('#vhint').textContent=capOn()?'':'Grey screen? Try New spot.';
   coverageCheck(view.token);
 }
 function loadMaps(key){
@@ -958,12 +969,12 @@ function keyViewer(base){
     const go=()=>{if(!view||view.token!==tok)return;const p=jitter(base,spread(base));
       svc.getPanorama({location:p,radius:400,source:google.maps.StreetViewSource.OUTDOOR,preference:google.maps.StreetViewPreference.NEAREST},(d,status)=>{
         if(!view||view.token!==tok)return;
-        if(status!=='OK'||!d){if(++tries<15)return go();$('#vhint').textContent='No Street View found. Try New spot.';return}
+        if(status!=='OK'||!d){if(++tries<15)return go();$('#vhint').textContent='No Street View here. Try New spot.';return}
         const hide=S.settings.mystery;
         pano=new google.maps.StreetViewPanorama($('#pano'),{pano:d.location.pano,pov:{heading:Math.random()*360,pitch:0},addressControl:!hide,showRoadLabels:!hide,motionTracking:false,motionTrackingControl:false,fullscreenControl:false});
         view.loc={...base,lat:d.location.latLng.lat(),lng:d.location.latLng.lng()};
         pano.addListener('position_changed',()=>{const q=pano.getPosition();if(q&&view)view.loc={...view.loc,lat:q.lat(),lng:q.lng()}});
-        $('#openMaps').href=mapsLink(view.loc);$('#vhint').textContent='Random street. Go find your shot.';
+        $('#openMaps').href=mapsLink(view.loc);$('#vhint').textContent='';
       })};go();
   }).catch(()=>{keyBroken=true;$('#vhint').textContent='Could not load Google Maps with the key. Using the free viewer.';setupViewer(true)});
 }
@@ -975,7 +986,7 @@ const capOn=()=>!!(capStream&&capStream.active);
 function capUI(){
   const on=capOn(),can=canCapture();
   $('#capDot').classList.toggle('on',on);
-  $('#capText').textContent=on?'One-click snaps on':can?'One-click snaps off: the first Snap asks to share this tab':'On phones: take a screenshot, then tap Snap to add it';
+  $('#capText').textContent=on?'Snap ready':can?'Snap needs tab sharing':'Phone: screenshot, then tap Snap';
   $('#capBtn').hidden=on||!can;
 }
 async function ensureCapture(){
@@ -1024,19 +1035,19 @@ function renderShoot(){
   if(!view||view.round!==S.round)setupViewer(false);
   $('#snap').disabled=intro;$('#reroll').disabled=intro;$('#done').disabled=intro;
   const timed=S.phase==='shoot'&&S.remain!=null&&+st.saves>0;
-  $('#ext').hidden=!timed;$('#ext').disabled=!m.savesLeft;
-  $('#ext').textContent=m.savesLeft>=99?'+0:30':m.savesLeft?`+0:30 (${m.savesLeft} left)`:'No saves left';
+  $('#extBox').hidden=!timed;$('#ext').disabled=!m.savesLeft;
+  $('#extLbl').textContent=m.savesLeft>=99?'Time save':`Time saves · ${m.savesLeft||0} left`;
   $('#who').innerHTML=onPlayers().map(p=>`<span class="${p.ready?'y':''}">${esc(p.name)}${p.n?' · '+p.n:''}${p.ready?' ✓':''}</span>`).join('');
   $('#done').classList.toggle('on',!!m.ready);$('#done').textContent=m.ready?'Done ✓':'I\'m done';
   $('#endShoot').hidden=!isHost||intro;
   $('#quota').textContent=quotaText();
   capUI();renderCount();
 }
-function quotaText(){const q=+S.settings.photos;return q?`Unlimited shots · submit ${q}`:'Unlimited shots · submit any'}
+function quotaText(){const q=+S.settings.photos;return q?`${q} photo${q===1?'':'s'}`:'Any'}
 function renderCount(){
   if(!S)return;const q=+S.settings.photos;
-  $('#count').textContent=snaps.length?`${snaps.length} shot${snaps.length===1?'':'s'}${q?` · best ${q} go in`:''}`:'';
-  $('#rollHint').textContent=`Shoot as much as you like: after the hunt you pick ${q?'your best '+q:'which ones to submit'}. Space to snap.`;
+  $('#count').textContent=snaps.length?`${snaps.length} shot${snaps.length===1?'':'s'}`:'';
+  $('#rollHint').textContent='Space = Snap';
 }
 function renderTray(){
   $('#tray').innerHTML=snaps.map((s,i)=>`<button class="th" data-i="${i}" title="Edit this shot"><img src="${s.out}" alt="Shot ${i+1}"><b data-del="${i}" title="Delete">×</b></button>`).join('');
@@ -1050,7 +1061,7 @@ $('#tray').addEventListener('click',e=>{
 async function doSnap(){
   if(!S||S.phase!=='shoot')return;
   if(!canCapture()){$('#file').click();return}
-  if(!capOn()){const ok=await ensureCapture();if(!ok){toast('Screen sharing was not allowed. Press Snap again and choose Share.');return}}
+  if(!capOn()){const ok=await ensureCapture();if(!ok){toast('Snap needs tab sharing. Try again and choose Share.');return}}
   const g=await grabViewer(0);if(!g)return;
   shutter();sfx.shutter();
   g.cv.toBlob(b=>openEditor(URL.createObjectURL(b),null,true),'image/png');
@@ -1082,16 +1093,18 @@ document.addEventListener('keydown',e=>{
 let picked=new Set(),locked=false;
 function startPick(){
   const q=maxPhotos(S.settings);picked=new Set(snaps.slice(-q).map(s=>s.sid));locked=false;
-  if(snaps.length<=q)lockIn(true);
+  if(!snaps.length)lockIn(true);
 }
 function lockIn(auto){
   const items=snaps.filter(s=>picked.has(s.sid)).map(s=>({img:s.out,cap:s.cap,loc:s.loc}));
-  send({t:'picks',items});locked=true;if(!auto)sfx.pop();if(S.phase==='pick')renderPick();
+  send({t:'picks',items});
+  send({t:'extras',items:snaps.filter(s=>!picked.has(s.sid)).map(s=>({img:s.lite||s.out,cap:s.cap,loc:s.loc}))});
+  locked=true;if(!auto)sfx.pop();if(S.phase==='pick')renderPick();
 }
 function renderPick(){
   const q=maxPhotos(S.settings),lim=+S.settings.photos;
   $('#kpRound').textContent=roundLabel()+' · '+S.prompt.toUpperCase();
-  $('#pickStatus').textContent=!snaps.length?'You didn\'t take any shots this round.':locked?`Locked in ${picked.size} photo${picked.size===1?'':'s'}. Tap Change to swap.`:`Choose ${lim?'up to '+q:'which ones to submit'} · ${picked.size} selected. Whatever is selected when time runs out goes in.`;
+  $('#pickStatus').textContent=!snaps.length?'No shots this round.':locked?'Locked in ✓':(lim?`Select up to ${q}`:'Select any')+` · ${picked.size} selected`;
   $('#lockIn').hidden=!snaps.length;$('#lockIn').textContent=locked?'Change':'Lock in';$('#lockIn').className=locked?'':'go';
   $('#roll').innerHTML=snaps.map((s,i)=>`<button class="rshot${picked.has(s.sid)?' sel':''}" data-i="${i}" style="animation-delay:${i*50}ms"><img src="${s.out}" alt="Shot ${i+1}">${s.cap?`<span class="cp">${esc(s.cap)}</span>`:''}<span class="ck2">${picked.has(s.sid)?'✓':''}</span><span class="ed2 btnlike" data-edit="${i}">Edit</span></button>`).join('');
   $('#pickWho').innerHTML=onPlayers().map(p=>`<span class="${p.locked?'y':''}">${esc(p.name)}${p.locked?' ✓':''}</span>`).join('');
@@ -1103,7 +1116,7 @@ $('#roll').addEventListener('click',e=>{
   const q=maxPhotos(S.settings);
   if(locked){send({t:'unlock'});locked=false}
   if(picked.has(s.sid))picked.delete(s.sid);
-  else if(picked.size>=q){if(q===1){picked=new Set([s.sid])}else{toast(`You can pick ${q}. Unselect one first.`);renderPick();return}}
+  else if(picked.size>=q){if(q===1){picked=new Set([s.sid])}else{toast(`Max ${q}. Unselect one first.`);renderPick();return}}
   else picked.add(s.sid);
   sfx.pop();renderPick();
 });
@@ -1123,10 +1136,10 @@ function openEditor(src,prev,capture){
     fitEd();drawCrop();makeThumbs()};
   img.src=src;
   $('#cap').value=prev?prev.cap:'';$('#vig').checked=ed.vig;
-  $('#aspects').innerHTML=ASPECTS.map((a,i)=>`<button data-a="${i}">${a[0]}</button>`).join('')+'<button data-a="reset">Reset crop</button>';
+  $('#aspects').innerHTML=ASPECTS.map((a,i)=>`<button data-a="${i}">${a[0]}</button>`).join('')+'<button data-a="reset">Reset</button>';
   const n=prev?snaps.indexOf(prev)+1:snaps.length+1;
   $('#edTitle').textContent=prev?`Edit shot ${n}`:`Shot ${n}`;
-  $('#edSubmit').textContent=prev?'Save changes':'Save to roll';
+  $('#edSubmit').textContent='Save';
   $('#ed').hidden=false;applyLook();
   setTimeout(()=>$('#edSubmit').focus(),50);
 }
@@ -1212,17 +1225,20 @@ function exportEdit(){
     for(let i=0;i<a.length;i+=4){const r=a[i],g=a[i+1],b=a[i+2];a[i]=m[0]*r+m[1]*g+m[2]*b+o[0];a[i+1]=m[3]*r+m[4]*g+m[5]*b+o[1];a[i+2]=m[6]*r+m[7]*g+m[8]*b+o[2]}
     x.putImageData(d,0,0)}
   if(ed.vig){const R=Math.hypot(cv.width,cv.height)/2,gr=x.createRadialGradient(cv.width/2,cv.height/2,R*.5,cv.width/2,cv.height/2,R);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.55)');x.fillStyle=gr;x.fillRect(0,0,cv.width,cv.height)}
-  return cv.toDataURL('image/jpeg',.92);
+  const out=cv.toDataURL('image/jpeg',.92);
+  const k=Math.min(1,1280/Math.max(cv.width,cv.height)),lc=document.createElement('canvas');lc.width=Math.round(cv.width*k);lc.height=Math.round(cv.height*k);
+  const lx=lc.getContext('2d');lx.imageSmoothingQuality='high';lx.drawImage(cv,0,0,lc.width,lc.height);
+  return {out,lite:lc.toDataURL('image/jpeg',.82)};
 }
 function edSubmit(auto){
   if(!ed||!S||(S.phase!=='shoot'&&S.phase!=='pick'))return;
   const existing=snaps.find(s=>s.sid===ed.sid);
-  const out=exportEdit(),l=ed.loc||(view&&view.loc)||myLoc()||{};
-  const rec={sid:ed.sid,src:ed.src,out,f:ed.f,a:ed.a,vig:ed.vig,c:{...ed.c},cap:clean($('#cap').value,100),loc:{n:l.n,c:l.c,lat:l.lat,lng:l.lng}};
+  const {out,lite}=exportEdit(),l=ed.loc||(view&&view.loc)||myLoc()||{};
+  const rec={sid:ed.sid,src:ed.src,out,lite,f:ed.f,a:ed.a,vig:ed.vig,c:{...ed.c},cap:clean($('#cap').value,100),loc:{n:l.n,c:l.c,lat:l.lat,lng:l.lng}};
   if(existing)snaps[snaps.indexOf(existing)]=rec;else snaps.push(rec);
   closeEditor();sfx.pop();renderTray();sendCount();
   if(S.phase==='pick'){if(locked)lockIn(true);else renderPick()}
-  if(auto)toast('Time! Your shot was saved to your roll.');
+  if(auto)toast('Time\'s up. Shot saved.');
 }
 $('#edSubmit').addEventListener('click',()=>edSubmit());
 $('#edCancel').addEventListener('click',closeEditor);
@@ -1242,7 +1258,7 @@ function renderVote(){
   for(const el of $$('#vgal .shot')){const r=myRanks.indexOf(el.dataset.e);el.classList.toggle('pick',r>=0);const b=el.querySelector('.rk');b.hidden=r<0;if(r>=0)b.textContent=`${RANKS[r]} · ${PTS[r]} pt${PTS[r]===1?'':'s'}`}
   for(const b of $$('#vgal .rb'))b.classList.toggle('on',myRanks[+b.dataset.r]===b.dataset.e);
   const n=onPlayers().filter(p=>p.voted).length;let done=0;while(done<3&&myRanks[done])done++;
-  $('#vStatus').textContent=(done>=need?'Your ranking is in. You can still change it. ':`Rank your top ${need}: 1st gets 3 points, 2nd gets 2, 3rd gets 1. You can't rank your own. `)+`${n}/${onPlayers().length} done.`;
+  $('#vStatus').textContent=(done>=need?'Ranked ✓':`Rank your top ${need} · `+PTS.slice(0,need).map((p,i)=>`${RANKS[i]} = ${p}`).join(', '))+` · ${n}/${onPlayers().length} done`;
   $('#endVote').hidden=!isHost;
   renderLive('#vgal');
 }
@@ -1294,19 +1310,26 @@ function renderReveal(){
       setTimeout(step,reduced?200:1300);
     }
   }
+  const xs=X[S.round]||[];
+  $('#rtabs').hidden=!revealDone||!xs.length;$('#unN').textContent=xs.length?`(${xs.length})`:'';
+  const uk=S.round+':'+xs.length;if($('#ugal').dataset.k!==uk){$('#ugal').dataset.k=uk;$('#ugal').innerHTML=xs.map(outCard).join('')}
   board($('#rboard'));
-  $('#next').hidden=!isHost||!revealDone;$('#next').textContent=S.round<S.total?'Next round':'See final results';
-  $('#waitHost').textContent=isHost?'':revealDone?'Waiting for the host to continue...':'';
+  $('#next').hidden=!isHost||!revealDone;$('#next').textContent=S.round<S.total?'Next round':'Final results';
+  $('#waitHost').textContent=isHost?'':revealDone?'Waiting for host…':'';
 }
+function outCard(x){return `<div class="shot"><img src="${esc(x.img)}" alt="Unsubmitted shot by ${esc(x.name)}"><div class="meta"><div class="row" style="margin-top:0"><b>${esc(x.name)}</b></div>${x.cap?`<div class="cap">${esc(x.cap)}</div>`:''}<div class="row"><span class="small mute">${esc(placeName(x.loc,false))}</span><a href="${esc(mapsLink(x.loc))}" target="_blank" rel="noopener">Visit spot</a>${x.img?`<a href="${esc(x.img)}" download="street-snap-unsubmitted.jpg">Download</a>`:''}</div></div></div>`}
+$('#rtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const un=b.dataset.t==='un';for(const x of $$('#rtabs button'))x.classList.toggle('on',x===b);$('#rgal').hidden=un;$('#ugal').hidden=!un});
+$('#ugal').addEventListener('click',e=>{const img=e.target.closest('img');if(img)openLb(img.src)});
 $('#rgal').addEventListener('click',e=>{const img=e.target.closest('img');if(img&&!e.target.closest('.veil'))openLb(img.src)});
 $('#next').addEventListener('click',()=>hostAction('next'));
 
 /* ---------- Final (podium builds 3rd → 1st) ---------- */
-let finalKey='';
+let finalKey='',albumKey='';
 function renderFinal(){
   const ps=S.players.slice().sort((a,b)=>b.score-a.score),key='f'+S.round;
   board($('#fboard'));$('#again').hidden=!isHost;
-  $('#album').innerHTML=(S.history||[]).map(h=>`<h3>Round ${h.round}: ${esc(h.prompt)}</h3><div class="gal">${h.results.map(r=>shotCard(r,false)).join('')||'<p class="mute">No snaps.</p>'}</div>`).join('');
+  const ak=(S.history||[]).map(h=>h.round+':'+(X[h.round]||[]).length).join();
+  if(ak!==albumKey){albumKey=ak;$('#album').innerHTML=(S.history||[]).map(h=>{const xs=X[h.round]||[];return `<h3>Round ${h.round}: ${esc(h.prompt)}</h3><div class="gal">${h.results.map(r=>shotCard(r,false)).join('')||'<p class="mute">No snaps.</p>'}</div>${xs.length?`<details class="outs"><summary>Unsubmitted (${xs.length})</summary><div class="gal">${xs.map(outCard).join('')}</div></details>`:''}`}).join('')}
   if(key===finalKey)return;finalKey=key;
   const top=ps[0],tied=ps.filter(p=>top&&p.score===top.score).length>1;
   const slot=(p,c)=>p?`<div class="${c}"><span>${esc(p.name)}</span><b>${p.score}</b></div>`:'<div style="visibility:hidden"></div>';
@@ -1352,10 +1375,10 @@ const nm=$('#nm'),codeIn=$('#code');nm.value=ls.get('ss-name')||'';
 const hashCode=location.hash.replace('#','');
 if(/^\d{4}$/.test(hashCode)){codeIn.value=hashCode;$('#join').textContent='Join game '+hashCode;$('#join').classList.replace('blue','go');$('#create').classList.replace('go','blue');if(nm.value)setTimeout(()=>$('#join').focus(),50)}
 codeIn.addEventListener('input',()=>{codeIn.value=codeIn.value.replace(/\D/g,'').slice(0,4)});
-function needName(){const n=clean(nm.value);if(!n){$('#homeErr').textContent='Pick a name first.';nm.focus();return null}ls.set('ss-name',n);myName=n;return n}
-function peerReady(){if(typeof Peer==='undefined'){$('#homeErr').textContent='The multiplayer library did not load. Check your connection and reload.';return false}return true}
+function needName(){const n=clean(nm.value);if(!n){$('#homeErr').textContent='Enter a name.';nm.focus();return null}ls.set('ss-name',n);myName=n;return n}
+function peerReady(){if(typeof Peer==='undefined'){$('#homeErr').textContent='Couldn\'t load. Reload the page.';return false}return true}
 $('#create').addEventListener('click',()=>{if(needName()&&peerReady())startHost()});
-$('#join').addEventListener('click',()=>{const c=codeIn.value.trim();if(!/^\d{4}$/.test(c)){$('#homeErr').textContent='Room codes are 4 digits.';codeIn.focus();return}if(needName()&&peerReady())startClient(c)});
+$('#join').addEventListener('click',()=>{const c=codeIn.value.trim();if(!/^\d{4}$/.test(c)){$('#homeErr').textContent='Codes are 4 digits.';codeIn.focus();return}if(needName()&&peerReady())startClient(c)});
 codeIn.addEventListener('keydown',e=>{if(e.key==='Enter')$('#join').click()});
 nm.addEventListener('keydown',e=>{if(e.key==='Enter')(codeIn.value?$('#join'):$('#create')).click()});
 }
