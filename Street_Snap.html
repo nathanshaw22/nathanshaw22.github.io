@@ -275,7 +275,8 @@ details.key{margin-top:10px;font-size:14px}details.key summary{cursor:pointer;fo
 #s-play .viewer{position:absolute;inset:0;transition:filter .5s ease,opacity .5s ease}
 #s-play .viewer.loading{filter:blur(16px) brightness(.5) saturate(.6)}
 .viewer iframe,.viewer .pano{position:absolute;inset:0;width:100%;height:100%;border:0}
-.viewer iframe{top:-96px;height:calc(100% + 96px)}
+.viewer iframe{top:-96px;height:calc(100% + 96px);z-index:1}
+.viewer iframe.pre{z-index:0;opacity:0;pointer-events:none}
 .ho{position:absolute;z-index:2}
 .glass{background:rgba(14,10,38,.86);border:1px solid rgba(255,255,255,.12);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.35);color:#fff}
 #veil{left:50%;top:50%;transform:translate(-50%,-50%);display:flex;gap:12px;align-items:center;padding:12px 20px;font-weight:700;transition:opacity .4s}
@@ -315,12 +316,12 @@ details.key{margin-top:10px;font-size:14px}details.key summary{cursor:pointer;fo
 #ext:disabled{background:rgba(255,255,255,.1);box-shadow:none;opacity:.6}
 #ext small{font-size:10px;font-weight:700;opacity:.75;letter-spacing:.06em}
 .hostm{position:relative}
-.menu{position:absolute;bottom:100%;right:0;padding-bottom:10px;display:none;min-width:220px}
+.menu{position:absolute;bottom:100%;right:0;padding-bottom:10px;display:none;min-width:250px}
 .hostm:hover .menu,.hostm.open .menu{display:block}
 .menu>div{padding:6px;display:grid;gap:2px}
-.menu button{background:none;border:0;text-align:left;min-height:40px;border-radius:8px;font-weight:600;color:#fff;width:100%;padding:8px 12px}
+.menu button{background:none;border:0;text-align:left;min-height:40px;border-radius:8px;font-weight:600;font-size:15px;line-height:1.2;white-space:nowrap;color:#fff;width:100%;padding:8px 12px}
 .menu button:hover{background:rgba(255,255,255,.12)}
-.menu .lbl{font-size:11px;opacity:.6;padding:8px 12px 2px;font-weight:800;letter-spacing:.06em}
+.menu .lbl{font-size:11px;opacity:.6;padding:8px 12px 2px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
 .menu .warn{color:#ff8a94}
 .hostm .ib{width:52px;height:52px}
 #shotMode{position:fixed;inset:0;z-index:45;cursor:pointer}
@@ -338,7 +339,19 @@ details.key{margin-top:10px;font-size:14px}details.key summary{cursor:pointer;fo
 @media(max-width:900px){.topc{max-width:calc(100vw - 24px);top:68px}#plHud{max-height:26vh;min-width:0}.rolltile{width:120px;height:84px}.rollpop{bottom:118px}.brc{flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 160px)}.brc>button{min-height:44px;font-size:15px}#snap{padding:8px 16px}}
 @media(max-width:640px){
 .lob{display:flex;flex-direction:column;gap:12px}.lcol,.rcol{display:contents}.topcard{order:-1}.bigcode{font-size:48px}
-body.guest #set>*,body.guest .presets,body.guest .qr{display:none}
+body.guest #set>*,body.guest .presets{display:none}
+.codecard{grid-template-columns:1fr auto;text-align:center;column-gap:14px;padding:12px 14px}
+.codecard>:not(.qr){grid-column:1}.codecard .qr{grid-column:2;grid-row:1/4;width:112px;height:112px;align-self:center}
+.stage2{padding:64px 12px 24px;gap:14px;justify-content:flex-start}
+.ballot{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ballot .pcard,.ballot .pcard.city{width:auto;height:96px;padding:12px;font-size:16px;border-radius:16px;gap:4px}
+.ballot .pcard.city{height:128px}
+.ballot .pcard:last-child:nth-child(odd){grid-column:1/-1}
+.edrow #edOpts{display:inline-flex;flex:1.4;white-space:nowrap;padding:10px 8px;justify-content:center;gap:6px}
+#edOpts span{transition:transform .2s}.ed.edopen #edOpts span{transform:rotate(180deg)}
+.ed:not(.edopen) #aspects,.ed:not(.edopen) #filters,.ed:not(.edopen) #edCapRow{display:none}
+.ed:not(.edopen) .edbot{background:transparent;border-top:0;padding-top:4px}
+.edbot .edrow:last-child{flex-wrap:nowrap}
 .brc{background:transparent;border:0;box-shadow:none;backdrop-filter:none;padding:0}
 .ed{grid-template-rows:auto minmax(0,1fr) auto}
 .edtop{padding:10px 14px}.edtop h2{font-size:18px}.edtop .timer{font-size:18px;min-width:0;padding:2px 12px}
@@ -348,11 +361,12 @@ body.guest #set>*,body.guest .presets,body.guest .qr{display:none}
 .chips button{min-height:34px;padding:6px 12px;font-size:13px}
 .fchip{font-size:12px;gap:3px}.fchip img{width:58px;height:40px}
 .edrow .small,.edrow>span[style*="flex:1"]{display:none}
-#edCancel{flex:1}#edSubmit{flex:2;font-size:17px!important;padding:12px!important}
+#edCancel{flex:1}#edSubmit{flex:1.2;font-size:17px!important;padding:12px!important}
 .edrow input[type=text]{flex:1 1 0;min-width:0}
 .hd.c{width:28px;height:28px}.hd[data-h=nw]{left:-14px;top:-14px}.hd[data-h=ne]{right:-14px;top:-14px}.hd[data-h=sw]{left:-14px;bottom:-14px}.hd[data-h=se]{right:-14px;bottom:-14px}
 }
 .hd::after{content:"";position:absolute;inset:-12px}
+#edOpts{display:none}
 @media(max-width:640px){#corner{top:8px;right:8px;gap:5px;padding:4px;border-radius:12px}#corner .ib{width:36px;height:36px}#corner .chip{font-size:12px;padding:5px 8px}#corner .leavebtn{padding:6px 10px;font-size:14px}#plHud{display:none}.topc{top:62px}.ppill{padding:7px 14px;font-size:15px}#s-play .timer{font-size:20px}.rolltile{left:10px;bottom:10px;width:96px;height:72px;font-size:12px}.rollpop{left:10px;bottom:92px;width:calc(100vw - 20px)}.brc{right:10px;bottom:10px;padding:6px;gap:6px;max-width:calc(100vw - 124px)}.brc>button{font-size:14px;padding:8px 12px}}
 </style>
 <section id="s-play" class="screen" hidden>
@@ -412,8 +426,8 @@ body.guest #set>*,body.guest .presets,body.guest .qr{display:none}
   <div class="edbot">
     <div class="chips" id="aspects"></div>
     <div class="chips" id="filters"></div>
-    <div class="edrow"><input type="text" id="cap" maxlength="100" placeholder="Caption (optional)"><label class="ck"><input type="checkbox" id="vig"> Vignette</label></div>
-    <div class="edrow"><button class="ghost" id="edCancel">Discard</button><span style="flex:1"></span><span class="small" style="opacity:.6">Drag edges to crop · Enter to save</span><button class="go" id="edSubmit" style="font-size:18px;padding:12px 30px">Save</button></div>
+    <div class="edrow" id="edCapRow"><input type="text" id="cap" maxlength="100" placeholder="Caption (optional)"><label class="ck"><input type="checkbox" id="vig"> Vignette</label></div>
+    <div class="edrow"><button class="ghost" id="edCancel">Discard</button><button class="ghost" id="edOpts" aria-expanded="false">Edit options <span aria-hidden="true">▴</span></button><span style="flex:1"></span><span class="small" style="opacity:.6">Drag edges to crop · Enter to save</span><button class="go" id="edSubmit" style="font-size:18px;padding:12px 30px">Save</button></div>
   </div>
 </div>
 
@@ -585,8 +599,8 @@ Bangkok|Thailand|13.7563|100.5018|as
 Kuala Lumpur|Malaysia|3.1390|101.6869|as
 Jakarta|Indonesia|-6.2000|106.8227|as
 Manila|Philippines|14.5995|120.9842|as
-Ho Chi Minh City|Vietnam|10.7769|106.7009|as
-Hanoi|Vietnam|21.0285|105.8542|as
+Hiroshima|Japan|34.3955|132.4596|as
+Busan|South Korea|35.1151|129.0403|as
 Mumbai|India|18.9400|72.8350|as
 Delhi|India|28.6315|77.2167|as
 Kyoto|Japan|35.0037|135.7788|as
@@ -647,11 +661,11 @@ Kampala|Uganda|0.3476|32.5825|af
 Lagos|Nigeria|6.4541|3.3947|af
 Accra|Ghana|5.6037|-0.1870|af
 Dakar|Senegal|14.6928|-17.4467|af
-Windhoek|Namibia|-22.5609|17.0658|af
+Gaborone|Botswana|-24.6541|25.9087|af
 Dubai|UAE|25.1972|55.2744|af
 Tel Aviv|Israel|32.0853|34.7818|af
 Amman|Jordan|31.9539|35.9106|af
-Doha|Qatar|25.2854|51.5310|af
+Abu Dhabi|UAE|24.4870|54.3600|af
 Sydney|Australia|-33.8688|151.2093|oc
 Melbourne|Australia|-37.8136|144.9631|oc
 Brisbane|Australia|-27.4698|153.0251|oc
@@ -1412,24 +1426,75 @@ $('#endPV').addEventListener('click',()=>hostAction('endPV'));
 let view=null,pano=null,mapsP=null,keyBroken=false,snaps=[];
 const useKey=()=>!!S.settings.key&&!keyBroken;
 function myLoc(){return S.locs[myId]||S.locs.all||null}
-function resetShoot(){snaps=[];picked=new Set();locked=false;view=null;rollOpen=false;$('#rollPop').hidden=true;closeEditor();renderRollTile()}
+function resetShoot(){dropSpot(nextSpot);nextSpot=null;snaps=[];picked=new Set();locked=false;view=null;rollOpen=false;$('#rollPop').hidden=true;closeEditor();renderRollTile()}
 function setHint(t){const h=$('#vhint');h.textContent=t;h.hidden=!t}
 function veil(on,txt){$('#viewer').classList.toggle('loading',on);$('#veil').hidden=!on;if(txt)$('#veilTxt').textContent=txt}
 function spread(base){return base.small?Math.min(1609,S.settings.spread):+S.settings.spread||4023}
+/* Spots land on real mapped streets (OpenStreetMap road data via Overpass, free and keyless), which
+   nearly always have Street View. The next spot is preloaded in a hidden viewer so New Spot is instant. */
+const OVERPASS=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+const ROADS='^(primary|secondary|tertiary|residential|unclassified|living_street|pedestrian|primary_link|secondary_link|tertiary_link)$';
+let opIdx=0;
+async function roadPoint(base){
+  for(let a=0;a<3;a++){
+    const p=jitter(base,spread(base));
+    const q=`[out:json][timeout:8];way(around:450,${p.lat.toFixed(5)},${p.lng.toFixed(5)})[highway~"${ROADS}"][tunnel!=yes][indoor!=yes];out geom 30;`;
+    try{
+      const ac=new AbortController(),to=setTimeout(()=>ac.abort(),6500);
+      const url=OVERPASS[opIdx%OVERPASS.length];
+      const r=await fetch(url+'?data='+encodeURIComponent(q),{signal:ac.signal});clearTimeout(to);
+      if(!r.ok){opIdx++;continue}
+      const ws=((await r.json()).elements||[]).filter(w=>w.geometry&&w.geometry.length>1);
+      if(!ws.length)continue;
+      const w=ws[Math.floor(Math.random()*ws.length)],g=w.geometry,k=Math.floor(Math.random()*(g.length-1)),t=Math.random();
+      return {lat:g[k].lat+(g[k+1].lat-g[k].lat)*t,lng:g[k].lon+(g[k+1].lon-g[k].lon)*t,road:true};
+    }catch(e){opIdx++}
+  }
+  return jitter(base,spread(base));
+}
+function frameFor(p,hd){
+  const f=document.createElement('iframe');f.title='Street View';f.allowFullscreen=true;f.referrerPolicy='no-referrer-when-downgrade';
+  f.src=`https://www.google.com/maps?layer=c&cbll=${p.lat.toFixed(6)},${p.lng.toFixed(6)}&cbp=11,${hd},0,0,0&output=svembed`;
+  return f;
+}
+let nextSpot=null;
+const baseKey=b=>b.lat.toFixed(5)+','+b.lng.toFixed(5);
+function makeSpot(base){
+  const sp={round:S.round,bk:baseKey(base),loaded:false,f:null,loc:null,onload:null,dead:false};
+  sp.p=roadPoint(base).then(p=>{
+    if(sp.dead)return sp;
+    sp.loc={...base,lat:p.lat,lng:p.lng};sp.f=frameFor(p,Math.floor(Math.random()*360));sp.f.classList.add('pre');
+    const fire=()=>{if(sp.loaded)return;sp.loaded=true;if(sp.onload)sp.onload()};
+    sp.f.addEventListener('load',()=>setTimeout(fire,900));setTimeout(fire,8000);
+    $('#viewer').appendChild(sp.f);return sp;
+  });
+  return sp;
+}
+function dropSpot(sp){if(!sp)return;sp.dead=true;if(sp.f)sp.f.remove()}
+function prepNext(){
+  if(nextSpot||!S||!view||useKey()||(S.phase!=='shoot'&&S.phase!=='intro'))return;
+  const base=myLoc();if(base)nextSpot=makeSpot(base);
+}
 function setupViewer(reroll,tries=0){
   const base=myLoc();if(!base)return;
   view={round:S.round,token:Math.random(),tries};
-  if(useKey()){keyViewer(base);return}
-  const p=jitter(base,spread(base)),hd=Math.floor(Math.random()*360);
-  view.loc={...base,lat:p.lat,lng:p.lng};
-  veil(true,tries?'No Street View there. Moving you…':'Finding a street…');
-  const tok=view.token,f=document.createElement('iframe');
-  f.title='Street View';f.allowFullscreen=true;f.referrerPolicy='no-referrer-when-downgrade';
-  f.src=`https://www.google.com/maps?layer=c&cbll=${p.lat.toFixed(6)},${p.lng.toFixed(6)}&cbp=11,${hd},0,0,0&output=svembed`;
-  let done=false;const settle=()=>{if(done||!view||view.token!==tok)return;done=true;if(capOn())coverageCheck(tok,1400);else setTimeout(()=>{if(view&&view.token===tok)veil(false)},1100)};
-  f.addEventListener('load',settle);setTimeout(settle,7000);
-  $('#viewer').replaceChildren(f);
+  if(useKey()){dropSpot(nextSpot);nextSpot=null;keyViewer(base);return}
+  const tok=view.token;
+  let sp=nextSpot&&!nextSpot.dead&&nextSpot.round===S.round&&nextSpot.bk===baseKey(base)?nextSpot:null;
+  if(!sp)dropSpot(nextSpot);
+  nextSpot=null;if(!sp)sp=makeSpot(base);
+  if(!sp.loaded)veil(true,tries?'No Street View there. Moving you…':'Finding a street…');
   setHint('');
+  sp.p.then(()=>{
+    if(!view||view.token!==tok||sp.dead){dropSpot(sp);return}
+    for(const c of [...$('#viewer').children])if(c!==sp.f)c.remove();
+    sp.f.classList.remove('pre');view.loc=sp.loc;
+    let done=false;
+    const settle=()=>{if(done||!view||view.token!==tok)return;done=true;
+      if(capOn())coverageCheck(tok,sp.loaded?400:1400);else veil(false);
+      setTimeout(prepNext,600)};
+    if(sp.loaded)settle();else sp.onload=settle;
+  });
 }
 function loadMaps(key){
   if(window.google&&google.maps&&google.maps.StreetViewService)return Promise.resolve();
@@ -1662,6 +1727,7 @@ function openEditor(src,prev,capture,frame){
   const n=prev?snaps.indexOf(prev)+1:snaps.length+1;
   $('#edTitle').textContent=prev?`Edit shot ${n}`:`Shot ${n}`;
   $('#edSubmit').textContent='Save';
+  $('#ed').classList.remove('edopen');$('#edOpts').setAttribute('aria-expanded','false');
   $('#ed').hidden=false;applyLook();
   setTimeout(()=>$('#edSubmit').focus(),50);
 }
@@ -1692,6 +1758,7 @@ function setAspect(i){
 function drawCrop(){if(!ed)return;const c=ed.c,el=$('#crop');el.style.left=c.x*100+'%';el.style.top=c.y*100+'%';el.style.width=c.w*100+'%';el.style.height=c.h*100+'%'}
 $('#aspects').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!ed)return;if(b.dataset.a==='reset'){ed.c={x:0,y:0,w:1,h:1};ed.a=0;drawCrop();applyLook()}else setAspect(+b.dataset.a)});
 $('#filters').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&ed){ed.f=+b.dataset.f;applyLook()}});
+$('#edOpts').addEventListener('click',()=>{const o=$('#ed').classList.toggle('edopen');$('#edOpts').setAttribute('aria-expanded',o)});
 $('#vig').addEventListener('change',e=>{if(ed){ed.vig=e.target.checked;applyLook()}});
 {
   const cw=$('#cw'),crop=$('#crop');let st=null;const cl=v=>Math.min(1,Math.max(0,v));
