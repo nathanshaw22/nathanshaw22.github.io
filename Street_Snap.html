@@ -4,355 +4,356 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Street Snap</title>
-<meta name="description" content="A party game for friends: pitch and vote on a prompt, drop into a random street in one of the world's biggest cities, snap the perfect shot, edit it, and vote on everyone's finds.">
+<meta name="description" content="A party game for friends: vote on a prompt, drop onto a random street in a big city, snap the perfect shot, and rank everyone's finds.">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('ss-theme')||'night'}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0c0e24;--card:#171b40;--card2:#1f2453;--ink:#eef0ff;--mute:#98a1d4;--line:#2a306b;--hot:#ff6a3d;--hot2:#ff9447;--blue:#6b84ff;--soft:#242a5c;--red:#ff4d5e;--ok:#2fd08a;--glow:rgba(107,132,255,.22);--shadow:0 10px 30px rgba(0,0,0,.35)}
-:root[data-theme=day]{color-scheme:light;--bg:#eef1ff;--card:#fff;--card2:#f5f7ff;--ink:#121633;--mute:#59618a;--line:#d6dcf5;--blue:#2f4bf0;--soft:#e2e7ff;--ok:#119a62;--glow:rgba(47,75,240,.14);--shadow:0 10px 30px rgba(30,40,120,.12)}
+:root{color-scheme:dark;--bg:#0c0920;--card:#17123b;--card2:#20194d;--ink:#f3f0ff;--mute:#a59fd6;--line:#30286d;--soft:#241d58;--hot:#ff6a3d;--hot2:#ff9447;--pink:#ff4f8b;--purple:#8b5cf6;--purple2:#c4a5ff;--red:#ff4d5e;--ok:#2fd08a;--grad:linear-gradient(135deg,#ff6a3d,#ff4f8b 52%,#8b5cf6);--glow:0 8px 28px rgba(139,92,246,.35);--shadow:0 12px 32px rgba(0,0,0,.4)}
+:root[data-theme=day]{color-scheme:light;--bg:#f4f1ff;--card:#fff;--card2:#f8f6ff;--ink:#1a1438;--mute:#6a6390;--line:#e2dcf8;--soft:#eee9ff;--purple:#7c3aed;--purple2:#7c3aed;--ok:#119a62;--glow:0 8px 24px rgba(124,58,237,.18);--shadow:0 10px 28px rgba(40,20,120,.12)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;min-height:100vh;background:radial-gradient(1100px 600px at 8% -12%,var(--glow),transparent 60%),radial-gradient(900px 520px at 105% 0%,rgba(255,106,61,.13),transparent 60%),var(--bg);background-attachment:fixed}
+html{min-height:100%;background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;overflow-x:clip;min-height:100vh;background:radial-gradient(900px 600px at 0% -10%,rgba(139,92,246,.28),transparent 60%),radial-gradient(800px 520px at 100% 0%,rgba(255,79,139,.16),transparent 60%),radial-gradient(900px 600px at 50% 120%,rgba(139,92,246,.2),transparent 60%),var(--bg)}
 h1,h2,h3{line-height:1.08;margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer;border:1px solid var(--line);border-radius:12px;padding:11px 18px;min-height:44px;font-weight:700;background:var(--soft);color:var(--ink);transition:transform .1s,filter .15s}
-button:hover:not(:disabled){filter:brightness(1.1)}
+button{cursor:pointer;border:1px solid var(--line);border-radius:12px;padding:10px 16px;min-height:44px;font-weight:700;background:var(--soft);color:var(--ink);transition:transform .12s,filter .15s,box-shadow .15s}
+button:hover:not(:disabled){filter:brightness(1.12)}
 button:active:not(:disabled){transform:scale(.97)}
-button.go{background:linear-gradient(135deg,var(--hot),var(--hot2));color:#fff;border:0;box-shadow:0 6px 20px rgba(255,106,61,.35)}
-button.blue{background:var(--blue);color:#fff;border:0}
+button.go{background:var(--grad);color:#fff;border:0;box-shadow:0 6px 22px rgba(255,79,139,.35)}
+button.go:hover:not(:disabled){box-shadow:0 8px 30px rgba(139,92,246,.55)}
+button.pur{background:var(--purple);color:#fff;border:0}
 button:disabled{opacity:.45;cursor:not-allowed}
-:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
-input,select,textarea{font-size:16px;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
-input[type=checkbox]{width:20px;height:20px;accent-color:var(--hot);flex:none}
-label.ck{display:flex;gap:10px;align-items:center;padding:5px 0;cursor:pointer}
-.card{background:var(--card);border-radius:20px;padding:20px;border:1px solid var(--line);box-shadow:var(--shadow)}
-.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+button.sm{min-height:34px;padding:5px 12px;font-size:14px}
+:focus-visible{outline:3px solid var(--purple2);outline-offset:2px}
+input,select,textarea{font-size:16px;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--purple);flex:none;margin:0}
+label.ck{display:flex;gap:10px;align-items:center;padding:4px 0;cursor:pointer;font-weight:500}
+.card{background:var(--card);border-radius:18px;padding:16px;border:1px solid var(--line);box-shadow:var(--shadow)}
 .mute{color:var(--mute)}.small{font-size:14px}
 [hidden]{display:none!important}
+.gtext{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 @keyframes slam{0%{transform:scale(2.4);opacity:0}55%{transform:scale(.95);opacity:1}100%{transform:scale(1);opacity:1}}
 @keyframes pop{0%{transform:scale(.7);opacity:0}70%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes rise{0%{transform:translate(-50%,0) scale(.8);opacity:0}20%{opacity:1;transform:translate(-50%,-12px) scale(1.15)}100%{transform:translate(-50%,-56px) scale(1);opacity:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.calm *{animation-duration:0s!important}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6a3d"/><stop offset=".55" stop-color="#ff4f8b"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs></svg>
 
 <style>
-header{position:relative;z-index:5;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(10px)}
-header .wrap{display:flex;align-items:center;gap:8px;min-height:58px;flex-wrap:wrap;max-width:1800px}
-.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:21px;letter-spacing:-.02em;margin-right:6px}
-.logo svg{width:32px;height:32px}
-.chip{background:var(--soft);border:1px solid var(--line);border-radius:99px;padding:5px 13px;font-weight:700;font-size:14px}
-header .sp{flex:1}
-header button{min-height:38px;padding:6px 13px;font-size:14px}
-.hgear{display:flex;gap:8px;align-items:center}.hgear svg{width:17px;height:17px}
+#corner{position:fixed;top:12px;right:12px;z-index:25;display:flex;gap:8px;align-items:center;padding:6px;background:rgba(14,10,38,.88);border:1px solid rgba(255,255,255,.12);border-radius:14px;box-shadow:var(--shadow);color:#fff}
+:root[data-theme=day] #corner{background:rgba(255,255,255,.92);color:var(--ink);border-color:var(--line)}
+#corner .chip{font-weight:800;font-size:14px;padding:6px 12px;border-radius:10px;background:rgba(139,92,246,.22);letter-spacing:.04em}
+.ib{width:42px;height:42px;min-height:0;padding:0;display:grid;place-items:center;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);color:inherit}
+:root[data-theme=day] #corner .ib{background:var(--soft);border-color:var(--line)}
+.ib svg{width:20px;height:20px}
+.leavebtn{background:var(--red);color:#fff;border:0;display:flex;gap:8px;align-items:center;min-height:42px}.leavebtn svg{width:18px;height:18px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:22px;letter-spacing:-.02em;white-space:nowrap}
+.logo svg{width:34px;height:34px;flex:none}
 </style>
-<header><div class="wrap">
-  <div class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="9" width="34" height="25" rx="7" fill="#ff6a3d"/><rect x="13" y="5" width="14" height="7" rx="2" fill="#ff6a3d"/><circle cx="20" cy="21.5" r="8.5" fill="#0c0e24"/><circle cx="20" cy="21.5" r="4.5" fill="#6b84ff"/></svg>Street Snap</div>
-  <span class="chip" id="hCode" hidden></span>
-  <span class="sp"></span>
-  <span class="chip" id="hMe" hidden></span>
-  <button class="hgear" data-gear title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Settings</span></button>
-  <button id="leave" hidden>Leave</button>
-</div></header>
+<div id="corner"><span class="chip" id="hCode" hidden></span><button class="ib" data-gear title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button class="leavebtn" data-leave id="cLeave" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>Leave</button></div>
 
 <style>
-#s-home{padding:34px 0 60px}
+#s-home{min-height:100vh;display:grid;align-content:center;padding:28px 0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px;width:100%}
 .hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;align-items:center}
-.hero h1{font-size:clamp(38px,6vw,62px);font-weight:900;letter-spacing:-.035em}
-.hero h1 span{color:var(--hot)}
-.hero p{font-size:18px;max-width:34em;color:var(--mute)}
-.art{width:100%;height:auto;border-radius:26px;display:block;box-shadow:var(--shadow)}
-.join{margin-top:24px;display:grid;gap:14px;max-width:520px}
-.join .row{display:flex;gap:10px;flex-wrap:wrap}
-.join .row>*{flex:1 1 150px}
+.hero h1{font-size:clamp(38px,5.6vw,64px);font-weight:900;letter-spacing:-.035em;margin-top:16px}
+.hero p{font-size:18px;max-width:34em;color:var(--mute);margin:14px 0 0}
+.art{width:100%;height:auto;border-radius:26px;display:block;box-shadow:var(--shadow),0 0 60px rgba(139,92,246,.35)}
+.join{margin-top:22px;display:grid;gap:12px;max-width:520px}
+.join .row{display:flex;gap:10px;flex-wrap:wrap}.join .row>*{flex:1 1 150px}
 #code{font-size:26px;font-weight:800;letter-spacing:.4em;text-align:center;padding-left:.4em}
 .or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:14px}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
-.err{color:var(--red);font-weight:500;min-height:1.5em}
-.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:44px}
-.how div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
-.how b{display:block;font-size:18px;margin-bottom:4px}
-.how i{font-style:normal;color:var(--hot);font-weight:900;font-size:13px;display:block;margin-bottom:6px}
-@media(max-width:820px){.hero{grid-template-columns:1fr}.art{max-height:240px;object-fit:cover}}
+.err{color:var(--red);font-weight:500;min-height:1.4em}
+.how{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:30px}
+.how div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.how b{display:block;font-size:17px}
+.how i{font-style:normal;font-weight:900;font-size:13px;display:block;margin-bottom:4px}
+@media(max-width:860px){.hero{grid-template-columns:1fr}.art{max-height:220px;object-fit:cover}.how{grid-template-columns:1fr 1fr}}
 </style>
 <section id="s-home" class="screen"><div class="wrap">
   <div class="hero">
     <div>
-      <h1>Go anywhere. Find the shot. <span>Win the vote.</span></h1>
-      <p>Explore random streets in the world's biggest cities, snap the best shot for the prompt, and let your friends vote.</p>
+      <div class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="9" width="34" height="25" rx="7" fill="url(#lg)"/><rect x="13" y="5" width="14" height="7" rx="2" fill="url(#lg)"/><circle cx="20" cy="21.5" r="8.5" fill="#0c0920"/><circle cx="20" cy="21.5" r="4.5" fill="#c4a5ff"/></svg><span class="gtext">Street Snap</span></div>
+      <h1>Go anywhere. Find the shot. <span class="gtext">Win the vote.</span></h1>
+      <p>Drop onto a random street in a big city, snap the best shot for the prompt, and let your friends rank it.</p>
       <div class="join card">
         <label>Your name<input id="nm" maxlength="20" autocomplete="nickname" placeholder="e.g. Sam"></label>
-        <div class="row"><input id="code" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="0000" aria-label="4-digit room code"><button class="blue" id="join">Join game</button></div>
+        <div class="row"><input id="code" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="0000" aria-label="4-digit room code"><button class="pur" id="join">Join game</button></div>
         <div class="or">or</div>
         <button class="go" id="create">Host a game</button>
         <div class="err" id="homeErr" role="alert"></div>
       </div>
     </div>
     <svg class="art" viewBox="0 0 520 420" role="img" aria-label="A city at night seen through a camera viewfinder">
-      <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1d52"/><stop offset=".7" stop-color="#4a2c6e"/><stop offset="1" stop-color="#c2546a"/></linearGradient></defs>
+      <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#160f45"/><stop offset=".6" stop-color="#5b2a8f"/><stop offset="1" stop-color="#ff4f8b"/></linearGradient></defs>
       <rect width="520" height="420" fill="url(#sky)"/>
       <g fill="#fff"><circle cx="70" cy="120" r="1.6"/><circle cx="150" cy="70" r="1.2"/><circle cx="240" cy="110" r="1.4"/><circle cx="300" cy="60" r="1.2"/><circle cx="460" cy="120" r="1.5"/><circle cx="200" cy="40" r="1"/></g>
-      <circle cx="390" cy="105" r="34" fill="#ffe7c2"/><circle cx="404" cy="96" r="30" fill="#2a2360" opacity=".0"/>
-      <path d="M0 260h40v-90h50v60h30V130h60v100h24v-70h56v110h30V100h70v130h30v-60h50v40h40v-30h40v210H0z" fill="#2b2f78"/>
-      <path d="M0 305h70v-70h44v40h40v-80h66v110h40v-50h60v50h50v-90h56v70h40v-40h54v40h40v140H0z" fill="#161a4a"/>
+      <circle cx="390" cy="110" r="38" fill="#ffb36b"/>
+      <path d="M0 260h40v-90h50v60h30V130h60v100h24v-70h56v110h30V100h70v130h30v-60h50v40h40v-30h40v210H0z" fill="#3b2380"/>
+      <path d="M0 305h70v-70h44v40h40v-80h66v110h40v-50h60v50h50v-90h56v70h40v-40h54v40h40v140H0z" fill="#1c1150"/>
       <g fill="#ffc46b"><rect x="80" y="250" width="9" height="12"/><rect x="96" y="268" width="9" height="12"/><rect x="170" y="215" width="9" height="12"/><rect x="186" y="235" width="9" height="12"/><rect x="170" y="255" width="9" height="12"/><rect x="300" y="250" width="9" height="12"/><rect x="380" y="230" width="9" height="12"/><rect x="396" y="250" width="9" height="12"/><rect x="380" y="270" width="9" height="12"/><rect x="470" y="275" width="9" height="12"/><rect x="20" y="280" width="9" height="12"/></g>
-      <rect y="368" width="520" height="52" fill="#0b0d26"/>
-      <g fill="#ffc46b" opacity=".8"><rect x="20" y="392" width="50" height="5" rx="2.5"/><rect x="130" y="392" width="50" height="5" rx="2.5"/><rect x="240" y="392" width="50" height="5" rx="2.5"/><rect x="350" y="392" width="50" height="5" rx="2.5"/><rect x="460" y="392" width="50" height="5" rx="2.5"/></g>
+      <rect y="368" width="520" height="52" fill="#0c0920"/>
+      <g fill="#ff4f8b" opacity=".85"><rect x="20" y="392" width="50" height="5" rx="2.5"/><rect x="130" y="392" width="50" height="5" rx="2.5"/><rect x="240" y="392" width="50" height="5" rx="2.5"/><rect x="350" y="392" width="50" height="5" rx="2.5"/><rect x="460" y="392" width="50" height="5" rx="2.5"/></g>
       <g stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" opacity=".95"><path d="M40 90V40h50"/><path d="M430 40h50v50"/><path d="M480 330v50h-50"/><path d="M90 380H40v-50"/></g>
       <circle cx="260" cy="215" r="18" fill="none" stroke="#fff" stroke-width="3.5"/><path d="M260 185v12M260 233v12M230 215h12M278 215h12" stroke="#fff" stroke-width="3.5"/>
       <circle cx="62" cy="62" r="7" fill="#ff4d5e"/><text x="76" y="68" font-family="Rubik,sans-serif" font-weight="800" font-size="17" fill="#fff">REC</text>
     </svg>
   </div>
   <div class="how">
-    <div><i>1</i><b>Prompt</b>Vote on what to hunt for.</div>
-    <div><i>2</i><b>Hunt</b>Explore a random street before time runs out.</div>
-    <div><i>3</i><b>Snap</b>Take as many shots as you like. Submit your best.</div>
-    <div><i>4</i><b>Vote</b>Rank your top 3. Most points wins.</div>
+    <div><i class="gtext">1</i><b>Prompt</b><span class="mute">Vote on what to look for.</span></div>
+    <div><i class="gtext">2</i><b>Seek</b><span class="mute">Explore a random street before time runs out.</span></div>
+    <div><i class="gtext">3</i><b>Snap</b><span class="mute">Shoot as much as you like. Submit your best.</span></div>
+    <div><i class="gtext">4</i><b>Vote</b><span class="mute">Rank your top 3. Most points wins.</span></div>
   </div>
 </div></section>
 
 <style>
-.screen.pad{padding:26px 0 60px}
-.lob{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px;align-items:start}
-.lob h2{font-size:26px;margin-bottom:12px}
-.codebox{text-align:center;display:grid;gap:12px;justify-items:center}
-.bigcode{font-size:76px;font-weight:900;letter-spacing:.12em;line-height:1;padding-left:.12em;background:linear-gradient(135deg,var(--hot),var(--hot2));-webkit-background-clip:text;background-clip:text;color:transparent}
-.qr{background:#fff;border-radius:14px;padding:8px;width:168px;height:168px}
+#s-lobby{min-height:100vh;padding:14px;display:flex}
+.lob{display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px;width:100%;max-width:1500px;margin:0 auto;align-items:stretch}
+.lcol{display:grid;gap:14px;grid-template-rows:auto minmax(0,1fr)}
+.codecard{text-align:center;display:grid;gap:8px;justify-items:center;padding:14px}
+.clabel{font-size:15px;font-weight:900;letter-spacing:.22em;color:var(--purple2)}
+.bigcode{font-size:64px;font-weight:900;letter-spacing:.12em;line-height:1;padding-left:.12em}
+.qr{background:#fff;border-radius:12px;padding:6px;width:132px;height:132px}
 .qr svg{width:100%;height:100%;display:block}
-.plist{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px;width:100%;text-align:left}
-.plist li{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;background:var(--soft);font-weight:500;animation:pop .35s}
-.av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;flex:none}
-.vstack{display:flex;align-items:center;min-height:30px;margin-left:auto}
-.vstack .av{width:30px;height:30px;border:2px solid var(--card);margin-left:-8px;animation:pop .35s both}
-.vstack .av:first-child{margin-left:0}
-.vstack b{margin-left:8px;font-weight:900;color:var(--hot);font-size:18px}
-.vstack .av{position:relative}.vstack .av i{position:absolute;right:-5px;bottom:-5px;width:16px;height:16px;border-radius:50%;background:var(--hot);color:#fff;font:800 10px/16px Rubik,sans-serif;font-style:normal;text-align:center;border:1.5px solid var(--card)}
-.rbtns{display:flex;gap:6px}.rbtns .rb{min-height:40px;padding:8px 14px}.rbtns .rb.on{background:linear-gradient(135deg,var(--hot),var(--hot2));color:#fff;border-color:transparent}
-.shot .rk{position:absolute;top:10px;left:10px;z-index:2;background:var(--hot);color:#fff;font-weight:900;border-radius:99px;padding:5px 12px;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.4);animation:pop .3s}
-.rpod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:end;margin-bottom:22px}
-.rpod .slot{display:grid;gap:0}
-.rpod .slot .shot{border-radius:18px 18px 0 0;border-bottom:0}
-.rpod .base{border-radius:0 0 14px 14px;display:grid;place-items:center;font-weight:900;font-size:30px;color:#fff;background:var(--blue)}
-.rpod .s1 .base{height:96px;background:linear-gradient(160deg,var(--hot),var(--hot2))}.rpod .s2 .base{height:64px}.rpod .s3 .base{height:42px;opacity:.85}
-.rpod .empty{visibility:hidden}
-#rgal:empty{display:none}
-@media(max-width:700px){.rpod{grid-template-columns:1fr}.rpod .s1{order:-1}}
-.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}.tabs button.on{background:linear-gradient(135deg,var(--hot),var(--hot2));color:#fff;border-color:transparent}
-.outs{margin-top:14px}.outs summary{cursor:pointer;font-weight:700;color:var(--mute);padding:8px 0}.outs .gal{margin-top:10px}
-.ctl{display:grid;gap:4px;justify-items:center}.ctl>span{font-size:12px;font-weight:700;color:var(--mute);white-space:nowrap}
-.quota{background:var(--hot);color:#fff;border-radius:99px;padding:6px 14px;font-weight:800;font-size:14px;white-space:nowrap}
-.plist .tag{margin-left:auto;font-size:12px;font-weight:700;color:var(--mute)}
+.pcol{display:flex;flex-direction:column;gap:10px;min-height:0}
+.sh{font-size:18px;font-weight:800;padding:0 0 8px;margin-bottom:12px;border-bottom:2px solid var(--line);position:relative;display:flex;align-items:center;gap:8px}
+.sh::after{content:"";position:absolute;left:0;bottom:-2px;width:46px;height:2px;background:var(--grad)}
+.sh .mute{font-size:14px;font-weight:600}
+.plist{list-style:none;margin:0;padding:0;display:grid;gap:6px;overflow:auto;min-height:0;flex:1 1 auto;align-content:start}
+.plist li{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:12px;background:var(--soft);font-weight:600;animation:pop .35s}
+.plist .tag{margin-left:auto;font-size:11px;font-weight:800;color:var(--purple2);letter-spacing:.06em}
 .plist li.off{opacity:.5}
-.set{display:grid;gap:20px}
-.set fieldset{border:0;padding:0;margin:0}
-.set legend{display:block;width:100%;font-weight:800;font-size:19px;padding:0 0 8px;margin-bottom:14px;border-bottom:2px solid var(--line);position:relative}
-.set legend::after{content:"";position:absolute;left:0;bottom:-2px;width:44px;height:2px;background:var(--hot)}
-.tog{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--soft);margin-bottom:10px;font-weight:600;cursor:pointer}
-.sug{width:100%;text-align:left;margin-top:18px;display:grid;gap:8px}
-.sug h3{font-size:16px;padding-bottom:6px;border-bottom:2px solid var(--line)}
-.sug .row{display:flex;gap:6px}.sug input{padding:8px 10px;font-size:15px}.sug button{min-height:40px;padding:6px 12px}
-.chips2{display:flex;flex-wrap:wrap;gap:6px}.chips2 span{display:inline-flex;gap:6px;align-items:center;background:var(--soft);border:1px solid var(--line);border-radius:99px;padding:4px 6px 4px 12px;font-size:13px;font-weight:600}
-.chips2 span i{font-style:normal;color:var(--mute);font-weight:500}.chips2 button{min-height:24px;width:24px;padding:0;border-radius:50%;font-size:13px;line-height:1}
-.plist .kick{min-height:28px;width:28px;padding:0;border-radius:50%;margin-left:6px}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:2px 18px}
-.trio{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.trio label,.lab{font-weight:600;font-size:14px;color:var(--mute);display:block}
-.presets{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
-.presets button{display:grid;gap:2px;text-align:left;padding:12px 14px;font-size:15px}
-.presets button span{font-size:12px;font-weight:500;color:var(--mute)}
-.presets button.on{border-color:var(--hot);box-shadow:0 0 0 2px var(--hot) inset}
-textarea{min-height:88px;resize:vertical}
-details.key{background:var(--soft);border-radius:12px;padding:12px 14px;border:1px solid var(--line)}
-details.key summary{font-weight:700;cursor:pointer}
-.startbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-@media(max-width:820px){.lob{grid-template-columns:1fr}}
+.plist .kick{min-height:26px;width:26px;padding:0;border-radius:50%;margin-left:6px;font-size:12px}
+.av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;flex:none}
+.sug{display:grid;gap:7px;border-top:2px solid var(--line);padding-top:10px}
+.sug .row{display:flex;gap:6px;position:relative}.sug input{padding:7px 10px;font-size:15px}.sug .row button{min-height:38px;padding:5px 12px}
+.plus1{position:fixed;z-index:70;pointer-events:none;font-weight:900;font-size:20px;color:#fff;background:var(--grad);border-radius:99px;padding:2px 10px;animation:rise .9s ease-out forwards}
+.rcol{display:grid;gap:14px;grid-template-rows:auto auto minmax(0,1fr);min-height:0}
+.topcard{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:12px 14px}
+.presets{display:flex;gap:8px;flex:1 1 520px;flex-wrap:wrap}
+.presets button{display:grid;gap:1px;text-align:left;padding:8px 12px;font-size:15px;flex:1 1 120px}
+.presets button span{font-size:12px;font-weight:500;color:var(--mute);white-space:nowrap;line-height:1.35}
+.presets button.on{border-color:transparent;box-shadow:0 0 0 2px var(--purple) inset,var(--glow)}
+.acts{display:flex;gap:8px;align-items:center;margin-left:auto}
+#start{font-size:19px;padding:12px 28px;min-height:52px}
+#startNote{font-size:13px;color:var(--mute);max-width:120px;line-height:1.2}
+.acts .ib{background:var(--soft);border-color:var(--line)}
+.tgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.tgrid label,.lab{font-weight:600;font-size:13px;color:var(--mute);display:grid;gap:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;min-height:0}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.opts.o2{grid-template-columns:1fr 1fr}
+.tog{display:flex;gap:9px;align-items:center;padding:9px 11px;border-radius:12px;background:var(--soft);font-weight:700;cursor:pointer;font-size:15px;border:1px solid transparent}
+.tog:has(input:checked){border-color:var(--purple);box-shadow:var(--glow)}
+.tog.selwrap{display:grid;gap:3px;padding:6px 10px;font-size:12px;color:var(--mute)}.tog.selwrap select{padding:4px 8px;font-size:14px;color:var(--ink)}
+.mapseg{display:flex;gap:6px;margin-bottom:10px}
+.mapseg label{position:relative;flex:1;text-align:center;padding:7px 10px;border-radius:10px;background:var(--soft);font-weight:800;cursor:pointer;border:1px solid var(--line);font-size:14px}
+.mapseg input{position:absolute;opacity:0;pointer-events:none}
+.mapseg label:has(input:checked){background:var(--grad);color:#fff;border-color:transparent}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+details.key{margin-top:10px;font-size:14px}details.key summary{cursor:pointer;font-weight:700;color:var(--mute)}details.key p{margin:6px 0}
+@media(max-width:1100px){.tgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:900px){.lob{grid-template-columns:1fr}.two{grid-template-columns:1fr}#s-lobby{min-height:0}}
 </style>
-<section id="s-lobby" class="screen pad" hidden><div class="wrap">
+<section id="s-lobby" class="screen" hidden>
   <div class="lob">
-    <div class="card codebox">
-      <div class="small mute">Room code</div>
-      <div class="bigcode" id="bigCode">----</div>
-      <div class="qr" id="qr" title="Scan to join"></div>
-      <button id="copy" style="min-height:38px;padding:6px 14px;font-size:14px">Copy link</button>
-      <ul class="plist" id="plist"></ul>
-      <div class="sug">
-        <h3>Suggestions</h3>
-        <div class="row"><input id="sugP" maxlength="80" placeholder="Suggest a prompt" autocomplete="off"><button id="sugPGo">Add</button></div>
-        <div class="row"><input id="sugC" list="cityList" placeholder="Suggest a city" autocomplete="off"><button id="sugCGo">Add</button></div>
-        <datalist id="cityList"></datalist>
-        <div class="chips2" id="sugList"></div>
+    <aside class="lcol">
+      <div class="card codecard">
+        <div class="clabel">ROOM CODE</div>
+        <div class="bigcode gtext" id="bigCode">----</div>
+        <div class="qr" id="qr" title="Scan to join"></div>
+        <button class="sm" id="copy">Copy invite link</button>
       </div>
-    </div>
-    <div class="card">
-      <h2 id="setTitle">Game settings</h2>
-      <form class="set" id="set" onsubmit="return false">
-        <fieldset><legend>Mode</legend><div class="presets" id="presets"></div></fieldset>
-        <fieldset><legend>Timing</legend><div class="trio">
-          <label>Rounds<select name="rounds"></select></label>
-          <label>Hunt time<select name="shoot"><option value="60">1 min</option><option value="90">90 s</option><option value="120">2 min</option><option value="180">3 min</option><option value="240">4 min</option><option value="300">5 min</option><option value="480">8 min</option><option value="600">10 min</option><option value="0">No limit</option></select></label>
-          <label>Photos to submit<select name="photos"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="0">Unlimited</option></select></label>
-          <label>Time saves per player<select name="saves"><option value="0">None</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="5">5</option><option value="99">Unlimited</option></select></label>
-          <label>Each save adds<select name="saveSec"><option value="10">10 s</option><option value="15">15 s</option><option value="30">30 s</option><option value="60">1 min</option></select></label>
-          <label>Pitch time<select name="pitch"><option value="20">20 s</option><option value="30">30 s</option><option value="45">45 s</option><option value="60">1 min</option></select></label>
-          <label>Pick time<select name="pick"><option value="10">10 s</option><option value="15">15 s</option><option value="20">20 s</option><option value="30">30 s</option></select></label>
-          <label>Vote time<select name="vote"><option value="30">30 s</option><option value="45">45 s</option><option value="60">1 min</option><option value="90">90 s</option><option value="0">No limit</option></select></label>
-        </div></fieldset>
-        <fieldset><legend>Regions</legend>
-          <label class="tog"><input type="checkbox" name="cvote"> Vote on the city each round <span class="small mute">(same city only)</span></label>
-          <div class="grid2" id="regions"></div>
-          <div class="trio" style="margin-top:10px">
-            <label>City pool<select name="top"><option value="120">All 120</option><option value="60">Top 60</option><option value="30">Top 30</option><option value="10">Top 10</option></select></label>
-            <label>Spawn area<select name="spread"><option value="1609">Downtown (1 mile)</option><option value="4023">City (2.5 miles)</option><option value="8047">Whole metro (5 miles)</option></select></label>
+      <div class="card pcol">
+        <h3 class="sh">Players <span class="mute" id="pCount"></span></h3>
+        <ul class="plist" id="plist"></ul>
+        <div class="sug">
+          <div class="row" id="sugPRow"><input id="sugP" maxlength="80" placeholder="Suggest a prompt" autocomplete="off"><button id="sugPGo">Add</button></div>
+          <div class="row"><input id="sugC" list="cityList" placeholder="Suggest a city" autocomplete="off"><button id="sugCGo">Add</button></div>
+          <datalist id="cityList"></datalist>
+          <button class="sm" id="sugView">View suggestions</button>
+        </div>
+      </div>
+    </aside>
+    <div class="rcol">
+      <div class="card topcard">
+        <div class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="9" width="34" height="25" rx="7" fill="url(#lg)"/><rect x="13" y="5" width="14" height="7" rx="2" fill="url(#lg)"/><circle cx="20" cy="21.5" r="8.5" fill="#0c0920"/><circle cx="20" cy="21.5" r="4.5" fill="#c4a5ff"/></svg><span class="gtext">Street Snap</span></div>
+        <div class="presets" id="presets"></div>
+        <div class="acts"><span id="startNote"></span><button class="go" id="start">Start game</button><button class="ib" data-gear title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button class="leavebtn" data-leave>Leave</button></div>
+      </div>
+      <form class="set" id="set" onsubmit="return false" style="display:contents">
+        <div class="card">
+          <h3 class="sh">Timing</h3>
+          <div class="tgrid">
+            <label>Rounds<select name="rounds"></select></label>
+            <label>Seek time<select name="shoot"><option value="60">1 min</option><option value="90">90 s</option><option value="120">2 min</option><option value="180">3 min</option><option value="240">4 min</option><option value="300">5 min</option><option value="480">8 min</option><option value="600">10 min</option><option value="0">No limit</option></select></label>
+            <label>Photos to submit<select name="photos"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="0">Unlimited</option></select></label>
+            <label>Time saves each<select name="saves"><option value="0">None</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="5">5</option><option value="99">Unlimited</option></select></label>
+            <label>Each save adds<select name="saveSec"><option value="10">+10 s</option><option value="15">+15 s</option><option value="30">+30 s</option><option value="60">+60 s</option></select></label>
+            <label>Pick time<select name="pick"><option value="10">10 s</option><option value="15">15 s</option><option value="20">20 s</option><option value="30">30 s</option></select></label>
+            <label>Vote time<select name="vote"><option value="30">30 s</option><option value="45">45 s</option><option value="60">1 min</option><option value="90">90 s</option><option value="0">No limit</option></select></label>
           </div>
-          <label class="ck" style="margin-top:8px"><input type="checkbox" name="same"> Same city for everyone</label>
-          <label class="ck"><input type="checkbox" name="mystery"> Hide city name</label>
-          <label class="lab" style="margin-top:6px">Custom places <span class="mute">(name, lat, lng · one per line)</span>
-          <textarea name="places" placeholder="Grandma's town, 45.4215, -75.6972"></textarea></label>
-        </fieldset>
-        <fieldset><legend>Prompts</legend>
-          <label class="tog"><input type="checkbox" name="pp"> Allow players to submit prompts</label>
-          <label class="tog"><input type="checkbox" name="pac"> Choose prompt after city</label>
-          <div class="grid2" id="std"></div>
-          <label class="lab" style="margin-top:6px">Custom prompts <span class="mute">(one per line)</span>
-          <textarea name="myprompts" placeholder="Best pizza place"></textarea></label>
-        </fieldset>
-        <details class="key"><summary>Google Maps key <span class="mute" style="font-weight:500">(optional)</span></summary>
-          <p class="small">Every spawn lands on Street View. Needs the Maps JavaScript API. Players can see the key, so restrict it to your site.</p>
-          <input name="key" placeholder="AIza..." autocomplete="off" spellcheck="false">
-        </details>
+        </div>
+        <div class="two">
+          <div class="card">
+            <h3 class="sh">Regions</h3>
+            <div class="opts">
+              <label class="tog"><input type="checkbox" name="cvote">Vote on city</label>
+              <label class="tog"><input type="checkbox" name="same">Same city</label>
+              <label class="tog selwrap">Spawn area<select name="spread"><option value="1609">Downtown · 1 mi</option><option value="4023">City · 2.5 mi</option><option value="8047">Metro · 5 mi</option></select></label>
+            </div>
+            <div class="mapseg"><label><input type="radio" name="map" value="world">World</label><label><input type="radio" name="map" value="usa">USA · top 100 cities</label></div>
+            <div class="grid2" id="regions"></div>
+          </div>
+          <div class="card">
+            <h3 class="sh">Prompts</h3>
+            <div class="opts o2">
+              <label class="tog"><input type="checkbox" name="pp">Allow player suggestions</label>
+              <label class="tog"><input type="checkbox" name="pac">Select prompt after city</label>
+            </div>
+            <div class="grid2" id="std"></div>
+            <details class="key"><summary>Google Maps key (optional)</summary>
+              <p class="mute">Every spawn lands on Street View. Needs the Maps JavaScript API. Players can see the key, so restrict it to your site.</p>
+              <input name="key" placeholder="AIza..." autocomplete="off" spellcheck="false">
+            </details>
+          </div>
+        </div>
       </form>
-      <div class="startbar" style="margin-top:20px"><button class="go" id="start" style="font-size:18px;padding:13px 30px">Start game</button><span class="small mute" id="startNote"></span></div>
     </div>
   </div>
-</div></section>
+</section>
 
 <style>
-.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
-.prompt{font-size:clamp(24px,3.4vw,40px);font-weight:800;letter-spacing:-.02em;flex:1 1 320px;line-height:1.1}
-.prompt small{display:block;font-size:13px;font-weight:800;color:var(--hot);letter-spacing:.02em;margin-bottom:4px}
-.timer{font-variant-numeric:tabular-nums;font-weight:900;font-size:28px;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:4px 16px;min-width:112px;text-align:center;transition:background .3s}
+.stage2{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:70px 20px 40px;text-align:center}
+.vhead{display:grid;justify-items:center;gap:8px}
+.vhead small{font-size:13px;font-weight:900;letter-spacing:.14em;color:var(--purple2)}
+.vhead h1{font-size:clamp(34px,5vw,58px);font-weight:900;letter-spacing:-.03em}
+.timer{font-variant-numeric:tabular-nums;font-weight:900;font-size:26px;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:4px 16px;min-width:104px;text-align:center;transition:background .3s}
 .timer.warn{background:var(--hot);color:#fff;border-color:transparent}
 .timer.low{background:var(--red);color:#fff;border-color:transparent;animation:shake .25s infinite}
-.narrow{max-width:900px}
-.pitchbox{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
-.pitchbox input{flex:1 1 300px;font-size:20px;padding:14px 16px}
-.mini{display:flex;flex-wrap:wrap;gap:6px}
-.mini span{font-size:13px;padding:4px 10px;border-radius:99px;background:var(--soft);border:1px solid var(--line);font-weight:500}
-.mini span.y{background:var(--ok);color:#06281a;border-color:transparent;animation:pop .3s}
-.ballot{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}
-.pcard{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:22px 20px;text-align:left;font-size:22px;font-weight:800;line-height:1.2;min-height:130px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;animation:pop .4s both;box-shadow:var(--shadow)}
-.pcard em{font-style:normal;font-size:12px;font-weight:700;color:var(--mute);letter-spacing:.03em}
-.pcard.player em{color:var(--hot)}
-.pcard.on{border-color:var(--hot);box-shadow:0 0 0 3px var(--hot)}
+.status{font-weight:600;color:var(--mute);margin:0}
+.ballot{display:flex;flex-wrap:wrap;justify-content:center;gap:18px;width:min(1240px,100%)}
+.ballot .pcard{width:220px;flex:none}
+.pcard{position:relative;overflow:hidden;height:168px;border:0;border-radius:20px;padding:18px;text-align:left;font-size:22px;font-weight:800;line-height:1.15;display:flex;flex-direction:column;justify-content:space-between;gap:10px;color:#fff;box-shadow:var(--shadow);animation:pop .45s both,floaty 4s ease-in-out infinite;background:linear-gradient(150deg,#3a2680,#1c1250)}
+.pcard:nth-child(5n+2){background:linear-gradient(150deg,#7a2a8f,#2a1260)}.pcard:nth-child(5n+3){background:linear-gradient(150deg,#b33a5e,#3b1460)}.pcard:nth-child(5n+4){background:linear-gradient(150deg,#c2502e,#4a1a5c)}.pcard:nth-child(5n){background:linear-gradient(150deg,#2a4aa8,#20135a)}
+.pcard.city{background-size:cover;background-position:center bottom;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+.pcard>*{position:relative}
+.pcard em{font-style:normal;font-size:11px;font-weight:800;letter-spacing:.1em;opacity:.8}
+.pcard.on{box-shadow:0 0 0 4px #fff,0 0 40px rgba(255,79,139,.6);transform:translateY(-4px)}
+.pcard:hover{filter:brightness(1.15)}
+.vstack{display:flex;align-items:center;min-height:28px;margin-left:auto}
+.vstack .av{width:28px;height:28px;border:2px solid var(--card);margin-left:-8px;animation:pop .35s both;position:relative}
+.vstack .av:first-child{margin-left:0}
+.vstack b{margin-left:8px;font-weight:900;color:var(--hot2);font-size:18px}
+.vstack .av i{position:absolute;right:-5px;bottom:-5px;width:16px;height:16px;border-radius:50%;background:var(--pink);color:#fff;font:800 10px/16px Rubik,sans-serif;font-style:normal;text-align:center;border:1.5px solid var(--card)}
+.pcard .vstack .av{border-color:rgba(0,0,0,.3)}.pcard .vstack b{color:#fff}
 </style>
-<section id="s-pitch" class="screen pad" hidden><div class="wrap narrow">
-  <div class="bar"><div class="prompt"><small id="kRound"></small>Pitch a prompt</div><div class="timer" id="kTimer">--:--</div></div>
-  <p class="mute" style="font-size:18px;margin:0">Suggest what to hunt for. Everyone votes next.</p>
-  <div class="pitchbox"><input id="pitchIn" maxlength="80" placeholder="e.g. Best music video spot" autocomplete="off"><button class="go" id="pitchGo">Submit</button><button id="pitchSkip">Skip</button></div>
-  <p class="status" id="pitchStatus"></p>
-  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="small mute">Pitched</span><div class="mini" id="pitchWho"></div></div>
-  <div class="startbar" style="margin-top:18px"><button id="endPitch" hidden>End pitching</button></div>
-</div></section>
-
-<section id="s-pvote" class="screen pad" hidden><div class="wrap">
-  <div class="bar"><div class="prompt"><small id="qRound"></small><span id="qTitle">Vote for a prompt</span></div><div class="timer" id="qTimer">--:--</div></div>
+<section id="s-pvote" class="screen stage2" hidden>
+  <div class="vhead"><small id="qRound"></small><h1 id="qTitle" class="gtext">Vote for a prompt</h1><div class="timer" id="qTimer">--:--</div></div>
   <p class="status" id="pvStatus"></p>
   <div class="ballot" id="ballot"></div>
-  <div class="startbar" style="margin-top:18px"><button id="endPV" hidden>End vote</button></div>
-</div></section>
+  <button id="endPV" hidden>End vote</button>
+</section>
 
 <style>
-#s-play{position:fixed;inset:0;z-index:20;background:#05061a;color:#fff}
-#s-play .viewer{position:absolute;inset:0}
+#s-play{position:fixed;inset:0;z-index:20;background:#07051a;color:#fff}
+#s-play .viewer{position:absolute;inset:0;transition:filter .5s ease,opacity .5s ease}
+#s-play .viewer.loading{filter:blur(16px) brightness(.5) saturate(.6)}
 .viewer iframe,.viewer .pano{position:absolute;inset:0;width:100%;height:100%;border:0}
 .ho{position:absolute;z-index:2}
-.glass{background:rgba(10,12,34,.8);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.12);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.35);color:#fff}
-#plHud{top:12px;left:12px;padding:6px;min-width:210px;max-height:42vh;overflow:auto}
-#plHud div{display:flex;align-items:center;gap:10px;padding:6px 10px;font-weight:600;font-size:16px;border-radius:8px}
+.glass{background:rgba(14,10,38,.86);border:1px solid rgba(255,255,255,.12);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.35);color:#fff}
+#veil{left:50%;top:50%;transform:translate(-50%,-50%);display:flex;gap:12px;align-items:center;padding:12px 20px;font-weight:700;transition:opacity .4s}
+#veil i{width:20px;height:20px;border-radius:50%;border:3px solid rgba(255,255,255,.25);border-top-color:#ff4f8b;animation:spin .8s linear infinite}
+#plHud{top:12px;left:12px;padding:6px;min-width:200px;max-height:42vh;overflow:auto}
+#plHud div{display:flex;align-items:center;gap:10px;padding:5px 10px;font-weight:600;font-size:16px;border-radius:8px}
 #plHud div b{margin-left:auto;font-weight:800;font-size:17px}
 #plHud div svg{width:16px;height:16px;opacity:.6;flex:none}
-#plHud .me{color:var(--hot2)}
-#plHud .off{opacity:.4}
-.topc{top:12px;left:50%;transform:translateX(-50%);display:grid;justify-items:center;gap:8px;width:max-content;max-width:min(680px,calc(100vw - 520px))}
-.toprow{display:flex;gap:8px;align-items:stretch}
-#s-play .timer{font-size:26px;padding:4px 18px;min-width:104px;background:rgba(10,12,34,.85);color:#fff;border-color:rgba(255,255,255,.15)}
+#plHud .me{color:#ffb38a}
+.topc{top:12px;left:50%;transform:translateX(-50%);display:grid;justify-items:center;gap:8px;width:max-content;max-width:min(720px,calc(100vw - 560px))}
+.ppill{padding:9px 22px;font-weight:800;font-size:clamp(16px,1.8vw,22px);text-align:center;line-height:1.25;border-color:rgba(196,165,255,.35);box-shadow:0 8px 30px rgba(139,92,246,.35)}
+.ppill em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ppill small{display:block;font-size:11px;font-weight:700;opacity:.7;margin-top:3px;letter-spacing:.08em}
+#s-play .timer{font-size:24px;padding:3px 18px;background:rgba(14,10,38,.88);color:#fff;border-color:rgba(255,255,255,.15)}
 #s-play .timer.warn{background:var(--hot)}#s-play .timer.low{background:var(--red)}
-#ext{display:grid;justify-items:center;align-content:center;line-height:1.05;padding:4px 12px;min-height:44px;background:rgba(10,12,34,.85);color:#fff;border-color:rgba(255,255,255,.18);font-size:17px}
-#ext small{font-size:10px;font-weight:700;opacity:.75;letter-spacing:.05em;margin-top:2px}
-.ppill{padding:8px 20px;font-weight:700;font-size:clamp(15px,1.6vw,20px);text-align:center;line-height:1.25}
-.ppill em{font-style:normal;color:var(--hot2)}
-.ppill small{display:block;font-size:12px;font-weight:600;opacity:.7;margin-top:2px}
 #vhint{font-size:12px;padding:4px 10px;opacity:.85}
-.topr{top:12px;right:12px;display:flex;gap:8px;padding:6px}
-.ib{width:44px;height:44px;padding:0;display:grid;place-items:center;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);color:#fff}
-.ib svg{width:20px;height:20px}
-.leavebtn{background:var(--red);color:#fff;border:0;display:flex;gap:8px;align-items:center}.leavebtn svg{width:18px;height:18px}
-.rolltile{left:18px;bottom:18px;width:190px;height:128px;border:2px dashed rgba(255,255,255,.55);border-radius:14px;transform:rotate(-3deg);background:rgba(10,12,34,.55);display:grid;place-items:center;align-content:center;gap:6px;text-align:center;color:#fff;font-weight:700;padding:0;overflow:hidden}
+.rolltile{left:18px;bottom:18px;width:190px;height:128px;border:2px dashed rgba(255,255,255,.55);border-radius:14px;transform:rotate(-3deg);background:rgba(14,10,38,.6);display:grid;place-items:center;align-content:center;gap:6px;text-align:center;color:#fff;font-weight:700;padding:0;overflow:hidden}
 .rolltile svg{width:26px;height:26px}
 .rolltile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.rolltile .cnt{position:absolute;right:8px;bottom:8px;background:var(--hot);border-radius:99px;padding:2px 10px;font-size:13px}
-.rolltile.has{border-style:solid;border-color:#fff}
+.rolltile .cnt{position:absolute;right:8px;bottom:8px;background:var(--grad);border-radius:99px;padding:2px 10px;font-size:13px}
+.rolltile.has{border-style:solid;border-color:#fff;box-shadow:0 0 0 3px rgba(139,92,246,.6)}
 .rollpop{left:18px;bottom:162px;width:min(470px,calc(100vw - 36px));max-height:min(62vh,560px);overflow:auto;padding:14px;display:grid;gap:10px}
 .rph{display:flex;align-items:center;gap:10px}.rph h3{font-size:18px;margin-right:auto}
 .rph button{min-height:34px;padding:4px 12px;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.15);color:#fff}
 .rgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .rth{position:relative;border-radius:10px;overflow:hidden;background:#000;border:2px solid rgba(255,255,255,.15)}
-.rth.star{border-color:var(--hot);box-shadow:0 0 0 2px var(--hot)}
+.rth.star{border-color:var(--pink);box-shadow:0 0 0 2px var(--pink)}
 .rth img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;cursor:pointer}
 .rth button{position:absolute;top:6px;width:32px;height:32px;min-height:0;padding:0;border-radius:50%;background:rgba(0,0,0,.65);border:0;color:#fff;font-size:17px;display:grid;place-items:center}
-.rth .st{left:6px}.rth.star .st{background:var(--hot)}.rth .del{right:6px;font-size:15px}
+.rth .st{left:6px}.rth.star .st{background:var(--grad)}.rth .del{right:6px;font-size:15px}
 .rpe{font-size:14px;opacity:.75;text-align:center;padding:16px}
 .brc{right:18px;bottom:18px;display:flex;gap:8px;padding:8px;align-items:center}
-.brc>button{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);color:#fff;min-height:50px;display:flex;gap:8px;align-items:center;font-size:17px}
+.brc>button{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);color:#fff;min-height:52px;display:flex;gap:8px;align-items:center;font-size:17px}
 .brc>button svg{width:19px;height:19px}
-#snap{background:linear-gradient(135deg,var(--hot),var(--hot2));border:0;padding:10px 24px;font-size:19px}
+#snap{background:var(--grad);border:0;padding:10px 26px;font-size:19px;box-shadow:0 6px 24px rgba(255,79,139,.45)}
+#ext{display:grid;justify-items:center;align-content:center;line-height:1.05;gap:2px;padding:4px 14px;font-size:17px;border-color:rgba(196,165,255,.4)}
+#ext small{font-size:10px;font-weight:700;opacity:.75;letter-spacing:.06em}
 .hostm{position:relative}
 .menu{position:absolute;bottom:100%;right:0;padding-bottom:10px;display:none;min-width:220px}
 .hostm:hover .menu,.hostm.open .menu{display:block}
 .menu>div{padding:6px;display:grid;gap:2px}
 .menu button{background:none;border:0;text-align:left;min-height:40px;border-radius:8px;font-weight:600;color:#fff;width:100%;padding:8px 12px}
 .menu button:hover{background:rgba(255,255,255,.12)}
-.menu .lbl{font-size:12px;opacity:.6;padding:8px 12px 2px;font-weight:700}
+.menu .lbl{font-size:11px;opacity:.6;padding:8px 12px 2px;font-weight:800;letter-spacing:.06em}
 .menu .warn{color:#ff8a94}
-.grabbing #s-play .ho,.grabbing #pauseOv{visibility:hidden!important}
-.pauseov{position:fixed;inset:0;z-index:36;background:rgba(3,4,18,.7);display:grid;place-items:center}
-.pauseov .card{text-align:center;display:grid;gap:12px;min-width:280px}
-@media(max-width:900px){.topc{max-width:calc(100vw - 24px);top:72px}#plHud{max-height:28vh;min-width:0;font-size:14px}.rolltile{width:120px;height:84px}.rollpop{bottom:118px}.brc>button{min-height:44px;font-size:15px}#snap{padding:8px 16px}}
+.hostm .ib{width:52px;height:52px}
+.grabbing #s-play .ho,.grabbing #pauseOv,.grabbing #corner,.grabbing .toast{visibility:hidden!important}
+.pauseov{position:fixed;inset:0;z-index:36;background:rgba(7,5,26,.72);display:grid;place-items:center}
+.pauseov .card{text-align:center;display:grid;gap:12px;min-width:300px;padding:24px}
+.pauseov h2{font-size:34px}
+.pauseov .card.honked{animation:shake .12s 5}
+@media(max-width:900px){.topc{max-width:calc(100vw - 24px);top:68px}#plHud{max-height:26vh;min-width:0}.rolltile{width:120px;height:84px}.rollpop{bottom:118px}.brc{flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 160px)}.brc>button{min-height:44px;font-size:15px}#snap{padding:8px 16px}}
 </style>
 <section id="s-play" class="screen" hidden>
-  <div class="viewer" id="viewer"></div>
+  <div class="viewer loading" id="viewer"></div>
+  <div class="ho glass" id="veil"><i></i><span id="veilTxt">Finding a street…</span></div>
   <div class="ho glass" id="plHud"></div>
   <div class="ho topc">
-    <div class="toprow"><div class="timer" id="pTimer">--:--</div><button id="ext" title="Adds time for everyone"><span id="extTxt">+0:30</span><small id="extLbl">TIME SAVE</small></button></div>
     <div class="ppill glass"><span id="pText"></span><small id="pSub"></small></div>
+    <div class="timer" id="pTimer">--:--</div>
     <div class="glass" id="vhint" hidden></div>
   </div>
-  <div class="ho topr glass"><button class="ib" data-gear title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button class="leavebtn" data-leave><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>Leave</button></div>
   <button class="ho rolltile" id="rollTile" title="Your shots"></button>
   <div class="ho glass rollpop" id="rollPop" hidden></div>
   <div class="ho glass brc">
+    <button id="ext" title="Adds time for everyone"><span id="extTxt">+0:30</span><small id="extLbl">TIME SAVE</small></button>
     <button id="reroll" title="Jump to another random street (N)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>New Spot</button>
     <button id="snap" title="Capture (Space)">Capture <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
     <div class="hostm" id="hostM" hidden><button class="ib" id="hostBtn" title="Host options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7l5 5 5-8 5 8 5-5-2 12H4z"/></svg></button><div class="menu"><div class="glass" id="hostMenu"></div></div></div>
   </div>
   <input type="file" accept="image/*" id="file" hidden>
 </section>
-<div class="pauseov" id="pauseOv" hidden><div class="card"><h2>Paused</h2><p class="mute" id="pauseTxt">The host paused the hunt.</p><button class="go" id="resume" hidden>Resume</button></div></div>
+<div class="pauseov" id="pauseOv" hidden><div class="card" id="pauseCard"><h2 class="gtext">Paused</h2><p class="mute" id="pauseTxt">The host paused the game.</p><button class="go" id="resume" hidden>Resume</button><button class="go" id="honk" hidden>Honk at the host</button></div></div>
 
 <style>
-.ed{position:fixed;inset:0;background:#05061a;z-index:40;display:grid;grid-template-rows:auto minmax(0,1fr) auto;color:#eef0ff}
+.ed{position:fixed;inset:0;background:#06041a;z-index:40;display:grid;grid-template-rows:auto minmax(0,1fr) auto;color:#f3f0ff}
 .edtop{display:flex;align-items:center;gap:12px;padding:12px 16px;flex-wrap:wrap}
 .edtop h2{font-size:21px;margin-right:auto}
-.edtop .timer{font-size:22px;min-width:92px;padding:3px 12px;background:#1f2453;border-color:#2a306b;color:#fff}
-.stage{display:grid;place-items:center;padding:20px;overflow:hidden}
+.edtop .timer{font-size:22px;min-width:92px;padding:3px 12px;background:#20194d;border-color:#30286d;color:#fff}
+.stage{display:grid;place-items:center;padding:20px;overflow:hidden;min-height:0}
 .cw{position:relative;display:inline-block;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
 .cw img{display:block;pointer-events:none;border-radius:4px}
-.stage{min-height:0}
-.crop{position:absolute;box-shadow:0 0 0 9999px rgba(3,4,18,.72);outline:2px solid #fff;cursor:move}
+.crop{position:absolute;box-shadow:0 0 0 9999px rgba(4,3,18,.72);outline:2px solid #fff;cursor:move}
 .crop.vig{background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.55) 100%)}
 .crop::before,.crop::after{content:"";position:absolute;pointer-events:none;border:1px solid rgba(255,255,255,.3)}
 .crop::before{left:33.33%;right:33.33%;top:0;bottom:0;border-width:0 1px}.crop::after{top:33.33%;bottom:33.33%;left:0;right:0;border-width:1px 0}
-.hd{position:absolute;background:#fff;border:3px solid var(--hot);z-index:2}
+.hd{position:absolute;background:#fff;border:3px solid var(--pink);z-index:2}
 .hd.c{width:24px;height:24px;border-radius:50%}
 .hd[data-h=nw]{left:-12px;top:-12px;cursor:nwse-resize}.hd[data-h=ne]{right:-12px;top:-12px;cursor:nesw-resize}.hd[data-h=sw]{left:-12px;bottom:-12px;cursor:nesw-resize}.hd[data-h=se]{right:-12px;bottom:-12px;cursor:nwse-resize}
 .hd.e{border-radius:8px}
@@ -362,7 +363,7 @@ details.key summary{font-weight:700;cursor:pointer}
 .edbot{padding:8px 16px 16px;display:grid;gap:10px;max-width:1150px;width:100%;margin:0 auto}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
 .chips button{flex:none;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.12);color:#fff;padding:8px 14px;min-height:40px;font-size:14px}
-.chips button.on{background:var(--hot);border-color:transparent}
+.chips button.on{background:var(--grad);border-color:transparent}
 .fchip{display:grid;gap:4px;justify-items:center;padding:6px!important}
 .fchip img{width:76px;height:50px;object-fit:cover;border-radius:6px;display:block}
 .edrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
@@ -370,88 +371,102 @@ details.key summary{font-weight:700;cursor:pointer}
 .edrow label.ck{color:#fff}
 .edrow .ghost{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);color:#fff}
 </style>
-<div class="ed" id="ed" hidden role="dialog" aria-label="Edit your snap">
-  <div class="edtop"><h2 id="edTitle">Edit your snap</h2><div class="timer" id="eTimer">--:--</div></div>
-  <div class="stage" id="stage"><div class="cw" id="cw"><img id="edImg" alt="Your snap"><div class="crop" id="crop"><span class="hd c" data-h="nw"></span><span class="hd c" data-h="ne"></span><span class="hd c" data-h="sw"></span><span class="hd c" data-h="se"></span><span class="hd e" data-h="n"></span><span class="hd e" data-h="s"></span><span class="hd e" data-h="w"></span><span class="hd e" data-h="e"></span></div></div></div>
+<div class="ed" id="ed" hidden role="dialog" aria-label="Edit your shot">
+  <div class="edtop"><h2 id="edTitle">Edit your shot</h2><div class="timer" id="eTimer">--:--</div></div>
+  <div class="stage" id="stage"><div class="cw" id="cw"><img id="edImg" alt="Your shot"><div class="crop" id="crop"><span class="hd c" data-h="nw"></span><span class="hd c" data-h="ne"></span><span class="hd c" data-h="sw"></span><span class="hd c" data-h="se"></span><span class="hd e" data-h="n"></span><span class="hd e" data-h="s"></span><span class="hd e" data-h="w"></span><span class="hd e" data-h="e"></span></div></div></div>
   <div class="edbot">
     <div class="chips" id="aspects"></div>
     <div class="chips" id="filters"></div>
     <div class="edrow"><input type="text" id="cap" maxlength="100" placeholder="Caption (optional)"><label class="ck"><input type="checkbox" id="vig"> Vignette</label></div>
-    <div class="edrow"><button class="ghost" id="edCancel">Discard</button><span style="flex:1"></span><span class="small" style="opacity:.6">Drag edges to crop · Enter to save</span><button class="go" id="edSubmit" style="font-size:18px;padding:12px 30px">Submit snap</button></div>
+    <div class="edrow"><button class="ghost" id="edCancel">Discard</button><span style="flex:1"></span><span class="small" style="opacity:.6">Drag edges to crop · Enter to save</span><button class="go" id="edSubmit" style="font-size:18px;padding:12px 30px">Save</button></div>
   </div>
 </div>
 
 <style>
-.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px}
+.page{min-height:100vh;padding:74px 20px 40px}
+.page .inner{max-width:1500px;margin:0 auto}
+.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.prompt{font-size:clamp(26px,3.6vw,44px);font-weight:900;letter-spacing:-.025em;flex:1 1 320px;line-height:1.08}
+.prompt small{display:block;font-size:13px;font-weight:900;letter-spacing:.12em;color:var(--purple2);margin-bottom:6px}
+.mini{display:flex;flex-wrap:wrap;gap:6px}
+.mini span{font-size:13px;padding:4px 10px;border-radius:99px;background:var(--soft);border:1px solid var(--line);font-weight:600}
+.mini span.y{background:var(--ok);color:#06281a;border-color:transparent;animation:pop .3s}
+.startbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.roll{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}
+.rshot{position:relative;padding:0;border:3px solid var(--line);border-radius:16px;overflow:hidden;background:#06041a;min-height:0;animation:pop .35s both}
+.rshot img{width:100%;aspect-ratio:16/10;object-fit:contain;display:block}
+.rshot .ck2{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:3px solid #fff;background:rgba(0,0,0,.45);display:grid;place-items:center;color:#fff;font-weight:900}
+.rshot.sel{border-color:var(--pink);box-shadow:0 0 0 3px var(--pink),var(--glow)}
+.rshot.sel .ck2{background:var(--grad);border-color:transparent}
+.rshot .ed2{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.65);color:#fff;border-radius:10px;padding:5px 12px;font-size:13px}
+.rshot .cp{position:absolute;left:0;right:0;top:0;padding:8px 54px 8px 12px;background:linear-gradient(rgba(0,0,0,.6),transparent);color:#fff;font-size:14px;text-align:left}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
 .shot{background:var(--card);border:2px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;position:relative;animation:pop .4s both;box-shadow:var(--shadow)}
-.shot img{width:100%;aspect-ratio:16/10;object-fit:contain;display:block;cursor:zoom-in;background:#05061a;transition:filter .5s}
-.shot .meta{padding:12px 14px;display:grid;gap:8px;flex:1}
+.shot img{width:100%;aspect-ratio:16/10;object-fit:contain;display:block;cursor:zoom-in;background:#06041a;transition:filter .5s}
+.shot .meta{padding:11px 14px;display:grid;gap:8px;flex:1}
 .shot .cap{font-weight:500}
-.shot.pick{border-color:var(--hot);box-shadow:0 0 0 3px var(--hot)}
+.shot.pick{border-color:var(--pink);box-shadow:0 0 0 3px var(--pink)}
 .shot.mine{opacity:.7}
 .shot .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:auto}
-.shot .row a{color:var(--blue);font-weight:700;font-size:14px}
+.shot .row a{color:var(--purple2);font-weight:700;font-size:14px}
 .shot.veil{animation:none}
 .shot.veil img{filter:blur(24px) brightness(.45)}
 .shot.veil .meta{visibility:hidden}
 .shot.veil::after{content:"?";position:absolute;inset:0;display:grid;place-items:center;font-size:72px;font-weight:900;color:#fff;pointer-events:none}
-.votes{font-weight:900;font-size:22px;color:var(--hot)}
-.win{border-color:var(--hot);box-shadow:0 0 0 3px var(--hot),0 0 40px rgba(255,106,61,.35)}
-.crown{background:var(--hot);color:#fff;font-weight:800;font-size:12px;border-radius:99px;padding:3px 10px}
+.shot .rk{position:absolute;top:10px;left:10px;z-index:2;background:var(--grad);color:#fff;font-weight:900;border-radius:99px;padding:5px 12px;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.4);animation:pop .3s}
+.votes{font-weight:900;font-size:22px;color:var(--hot2)}
+.win{border-color:transparent;box-shadow:0 0 0 3px var(--pink),0 0 44px rgba(139,92,246,.5)}
+.crown{background:var(--grad);color:#fff;font-weight:800;font-size:12px;border-radius:99px;padding:3px 10px}
+.rbtns{display:flex;gap:6px}.rbtns .rb{min-height:40px;padding:8px 14px}.rbtns .rb.on{background:var(--grad);color:#fff;border-color:transparent}
 .board{display:grid;gap:8px;margin-top:8px}
 .board div{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--soft);border-radius:12px}
 .board .pts{margin-left:auto;font-weight:800}
 .wide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:20px;align-items:start}
+.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}.tabs button.on{background:var(--grad);color:#fff;border-color:transparent}
+.rpod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:end;margin-bottom:22px}
+.rpod .slot{display:grid}
+.rpod .slot .shot{border-radius:18px 18px 0 0;border-bottom:0}
+.rpod .base{border-radius:0 0 14px 14px;display:grid;place-items:center;font-weight:900;font-size:30px;color:#fff;background:linear-gradient(160deg,#5b3bd6,#3a2680)}
+.rpod .s1 .base{height:96px;background:var(--grad)}.rpod .s2 .base{height:64px}.rpod .s3 .base{height:42px;opacity:.85}
+.rpod .empty{visibility:hidden}
+#rgal:empty{display:none}
+.outs{margin-top:14px}.outs summary{cursor:pointer;font-weight:700;color:var(--mute);padding:8px 0}.outs .gal{margin-top:10px}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end;max-width:640px;margin:16px auto 30px;text-align:center;min-height:200px}
+.podium>div{background:linear-gradient(160deg,#5b3bd6,#3a2680);color:#fff;border-radius:16px 16px 0 0;padding:14px 8px;font-weight:800;animation:pop .5s}
+.podium .p1{background:var(--grad);height:190px}.podium .p2{height:150px}.podium .p3{height:120px;opacity:.85}
+.podium b{display:block;font-size:30px}
+.album h3{margin:30px 0 12px;font-size:22px}
+#fTitle{animation:slam .6s}
 @media(max-width:900px){.wide{grid-template-columns:1fr}}
+@media(max-width:700px){.rpod{grid-template-columns:1fr}.rpod .s1{order:-1}}
 </style>
-<style>
-.roll{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}
-.rshot{position:relative;padding:0;border:3px solid var(--line);border-radius:16px;overflow:hidden;background:#05061a;min-height:0;animation:pop .35s both}
-.rshot img{width:100%;aspect-ratio:16/10;object-fit:contain;display:block}
-.rshot .ck2{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:3px solid #fff;background:rgba(0,0,0,.45);display:grid;place-items:center;color:#fff;font-weight:900}
-.rshot.sel{border-color:var(--hot);box-shadow:0 0 0 3px var(--hot)}
-.rshot.sel .ck2{background:var(--hot);border-color:var(--hot)}
-.rshot .ed2{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.65);color:#fff;border:0;min-height:32px;padding:4px 12px;font-size:13px}
-.rshot .cp{position:absolute;left:0;right:0;top:0;padding:8px 54px 8px 12px;background:linear-gradient(rgba(0,0,0,.6),transparent);color:#fff;font-size:14px;text-align:left}
-</style>
-<section id="s-pick" class="screen pad" hidden><div class="wrap" style="max-width:1500px">
-  <div class="bar"><div class="prompt"><small id="kpRound"></small>Pick your best</div><div class="timer" id="kpTimer">--:--</div></div>
-  <p class="status" id="pickStatus" style="font-size:18px"></p>
+<section id="s-pick" class="screen page" hidden><div class="inner">
+  <div class="bar"><div class="prompt"><small id="kpRound"></small><span class="gtext">Pick your best</span></div><div class="timer" id="kpTimer">--:--</div></div>
+  <p class="status" id="pickStatus" style="font-size:18px;margin-bottom:12px"></p>
   <div class="startbar" style="margin-bottom:16px"><button class="go" id="lockIn" style="font-size:18px;padding:12px 28px">Lock in</button><span class="small mute">Locked in</span><div class="mini" id="pickWho"></div><button id="endPick" hidden style="margin-left:auto">End picking</button></div>
   <div class="roll" id="roll"></div>
 </div></section>
 
-<section id="s-vote" class="screen pad" hidden><div class="wrap" style="max-width:1500px">
-  <div class="bar">
-    <div class="prompt"><small id="vRound"></small><span id="vText"></span></div>
-    <div class="timer" id="vTimer">--:--</div>
-  </div>
-  <p class="status" id="vStatus"></p>
+<section id="s-vote" class="screen page" hidden><div class="inner">
+  <div class="bar"><div class="prompt"><small id="vRound"></small><span id="vText" class="gtext"></span></div><div class="timer" id="vTimer">--:--</div></div>
+  <p class="status" id="vStatus" style="margin-bottom:14px"></p>
   <div class="gal" id="vgal"></div>
   <div class="startbar" style="margin-top:18px"><button id="endVote" hidden>End vote</button></div>
 </div></section>
 
-<section id="s-reveal" class="screen pad" hidden><div class="wrap" style="max-width:1500px">
-  <div class="bar"><div class="prompt"><small id="rRound"></small><span id="rText"></span></div></div>
+<section id="s-reveal" class="screen page" hidden><div class="inner">
+  <div class="bar"><div class="prompt"><small id="rRound"></small><span id="rText" class="gtext"></span></div></div>
   <div class="wide">
     <div><div class="tabs" id="rtabs" hidden><button data-t="sub" class="on">Submitted</button><button data-t="un">Unsubmitted <span id="unN"></span></button></div><div id="rsub"><div class="rpod" id="rpod"></div><div class="gal" id="rgal"></div></div><div class="gal" id="ugal" hidden></div></div>
-    <div class="card"><h3>Scores</h3><div class="board" id="rboard"></div>
+    <div class="card"><h3 class="sh">Scores</h3><div class="board" id="rboard"></div>
       <button class="go" id="next" style="width:100%;margin-top:16px" hidden>Next round</button>
       <p class="small mute" id="waitHost"></p>
     </div>
   </div>
 </div></section>
 
-<style>
-.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end;max-width:640px;margin:16px auto 30px;text-align:center;min-height:200px}
-.podium>div{background:var(--blue);color:#fff;border-radius:16px 16px 0 0;padding:14px 8px;font-weight:800;animation:pop .5s}
-.podium .p1{background:linear-gradient(160deg,var(--hot),var(--hot2));height:190px}.podium .p2{height:150px}.podium .p3{height:120px;opacity:.85}
-.podium b{display:block;font-size:30px}
-.album h3{margin:30px 0 12px;font-size:22px}
-#fTitle{animation:slam .6s}
-</style>
-<section id="s-final" class="screen pad" hidden><div class="wrap" style="max-width:1500px">
-  <h1 style="font-size:clamp(34px,5vw,56px);text-align:center;min-height:1.1em" id="fTitle"></h1>
+<section id="s-final" class="screen page" hidden><div class="inner">
+  <h1 style="font-size:clamp(36px,5.5vw,64px);text-align:center;min-height:1.1em" id="fTitle" class="gtext"></h1>
   <div class="podium" id="podium"></div>
   <div class="card" style="max-width:640px;margin:0 auto"><div class="board" id="fboard"></div>
     <button class="go" id="again" style="width:100%;margin-top:16px" hidden>Play again</button></div>
@@ -460,45 +475,53 @@ details.key summary{font-weight:700;cursor:pointer}
 
 <style>
 #fxl{position:fixed;inset:0;pointer-events:none;z-index:30}
-.lb{position:fixed;inset:0;background:rgba(3,4,18,.94);display:grid;place-items:center;padding:16px;z-index:50;cursor:zoom-out}
+.lb{position:fixed;inset:0;background:rgba(4,3,18,.94);display:grid;place-items:center;padding:16px;z-index:50;cursor:zoom-out}
 .lb img{max-width:100%;max-height:92vh;border-radius:10px}
-.toast{position:fixed;left:50%;top:76px;transform:translateX(-50%);background:var(--card2);color:var(--ink);border:1px solid var(--line);box-shadow:var(--shadow);padding:12px 20px;border-radius:14px;font-weight:700;max-width:90vw;animation:pop .3s;text-align:center}
-.cover{position:fixed;inset:0;background:rgba(3,4,18,.8);display:grid;place-items:center;z-index:60;padding:16px}
+.toast{z-index:38;position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--card2);color:var(--ink);border:1px solid var(--purple);box-shadow:var(--glow);padding:11px 20px;border-radius:14px;font-weight:700;max-width:90vw;animation:pop .3s;text-align:center}
+.cover{position:fixed;inset:0;background:rgba(4,3,18,.82);display:grid;place-items:center;z-index:60;padding:16px}
 .cover .card{max-width:420px;text-align:center;display:grid;gap:14px}
-.intro{position:fixed;inset:0;background:radial-gradient(900px 500px at 50% 40%,rgba(107,132,255,.25),transparent 70%),rgba(6,7,24,.96);color:#fff;display:grid;place-items:center;text-align:center;padding:24px;pointer-events:auto}
-.intro .t{animation:slam .55s both}
-.intro .k{font-size:clamp(16px,2.4vw,24px);font-weight:700;color:#aab3ec;letter-spacing:.04em}
-.intro .h{font-size:clamp(44px,9vw,112px);font-weight:900;letter-spacing:-.03em;line-height:1}
-.intro .c{font-size:clamp(130px,26vw,280px);font-weight:900;line-height:1;background:linear-gradient(135deg,var(--hot),var(--hot2));-webkit-background-clip:text;background-clip:text;color:transparent}
-.intro.go .h{color:var(--hot)}
-.big{position:fixed;inset:0;display:grid;place-items:center;font-size:clamp(140px,28vw,320px);font-weight:900;color:transparent;-webkit-text-stroke:5px var(--red);opacity:.9;animation:slam .5s both}
-.urgent{position:fixed;inset:0;box-shadow:inset 0 0 120px 24px rgba(255,77,94,.45);animation:pulse 1s infinite}
+.intro{position:fixed;inset:0;overflow:hidden;background:radial-gradient(900px 560px at 50% 45%,rgba(139,92,246,.45),transparent 70%),#07051a;color:#fff;display:grid;place-items:center;text-align:center;padding:24px;pointer-events:auto}
+.intro::before{content:"";position:absolute;left:50%;top:50%;width:220vmax;height:220vmax;margin:-110vmax 0 0 -110vmax;background:repeating-conic-gradient(rgba(255,79,139,.09) 0 8deg,transparent 8deg 16deg);animation:spin 26s linear infinite}
+.intro .t{position:relative;animation:slam .55s both}
+.intro .k{font-size:clamp(14px,2vw,20px);font-weight:800;color:#c4a5ff;letter-spacing:.14em}
+.intro .h{font-size:clamp(44px,9vw,112px);font-weight:900;letter-spacing:-.03em;line-height:1;background:linear-gradient(180deg,#fff,#e9dcff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.intro .c{font-size:clamp(130px,26vw,280px);font-weight:900;line-height:1;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.intro.go .h{background:var(--grad);-webkit-background-clip:text;background-clip:text}
+.big{position:fixed;inset:0;display:grid;place-items:center;font-size:clamp(140px,28vw,320px);font-weight:900;color:transparent;-webkit-text-stroke:5px var(--pink);opacity:.9;animation:slam .5s both}
+.urgent{position:fixed;inset:0;box-shadow:inset 0 0 120px 24px rgba(255,79,139,.45);animation:pulse 1s infinite}
 @keyframes pulse{0%,100%{opacity:.3}50%{opacity:1}}
 .shut{position:fixed;inset:0;background:#000;animation:shut .3s forwards}
 @keyframes shut{0%{opacity:.75}100%{opacity:0}}
 #conf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:45}
-</style>
-<div id="fxl"><div class="urgent" id="urgent" hidden></div><div class="big" id="big" hidden></div><div class="intro" id="intro" hidden></div><div class="shut" id="shut" hidden></div><div class="toast" id="toast" hidden role="status"></div></div>
-<canvas id="conf" hidden></canvas>
-<style>
-.prefs{position:fixed;top:64px;right:14px;z-index:46;width:min(320px,calc(100vw - 28px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:16px;display:grid;gap:12px}
-.prefs h3{font-size:18px;padding-bottom:8px;border-bottom:2px solid var(--line)}
+.prefs{position:fixed;top:66px;right:12px;z-index:46;width:min(320px,calc(100vw - 24px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow),var(--glow);padding:16px;display:grid;gap:12px}
+.prefs h3{font-size:18px}
 .prow{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600}
 .seg{display:flex;background:var(--soft);border-radius:10px;padding:3px;gap:3px}
 .seg button{min-height:34px;padding:4px 12px;font-size:14px;border:0;background:none}
-.seg button.on{background:var(--hot);color:#fff}
-.prefs input[type=range]{width:140px;accent-color:var(--hot)}
-.calm .urgent,.calm .big{display:none!important}.hidepl{display:none!important}.calm .timer.low{animation:none}
+.seg button.on{background:var(--grad);color:#fff}
+.prefs input[type=range]{width:140px;accent-color:var(--purple)}
+.calm .urgent,.calm .big{display:none!important}.calm .timer.low{animation:none}.calm .intro::before{display:none}
+.hidepl{display:none!important}
+.modal{position:fixed;inset:0;z-index:55;background:rgba(4,3,18,.7);display:grid;place-items:center;padding:16px}
+.modal .card{width:min(460px,100%);max-height:80vh;overflow:auto;display:grid;gap:12px}
+.sgroup{display:grid;gap:6px}.sgroup h4{margin:0;font-size:13px;letter-spacing:.1em;color:var(--purple2)}
+.sgroup div{display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--soft);border-radius:10px;font-weight:600}
+.sgroup div i{font-style:normal;color:var(--mute);font-weight:500;font-size:13px;margin-left:auto}
+.sgroup div button{min-height:26px;width:26px;padding:0;border-radius:50%;font-size:12px}
 </style>
+<div id="fxl"><div class="urgent" id="urgent" hidden></div><div class="big" id="big" hidden></div><div class="intro" id="intro" hidden></div><div class="shut" id="shut" hidden></div></div>
+<div class="toast" id="toast" hidden role="status"></div>
+<canvas id="conf" hidden></canvas>
 <div class="prefs" id="prefs" hidden role="dialog" aria-label="Settings">
-  <h3>Settings</h3>
+  <h3 class="sh">Settings</h3>
   <div class="prow"><span>Theme</span><div class="seg" data-pref="theme"><button data-v="night">Dark</button><button data-v="day">Light</button></div></div>
   <div class="prow"><span>Sound</span><div class="seg" data-pref="sound"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
   <label class="prow"><span>Volume</span><input type="range" id="vol" min="0" max="100"></label>
   <div class="prow"><span>Screen effects</span><div class="seg" data-pref="fx"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
   <div class="prow"><span>Player list</span><div class="seg" data-pref="pl"><button data-v="1">Show</button><button data-v="0">Hide</button></div></div>
 </div>
-<div class="lb" id="lb" hidden><img id="lbImg" alt="Enlarged snap"></div>
+<div class="modal" id="sugModal" hidden><div class="card"><h3 class="sh">Suggestions</h3><div id="sugList"></div><button id="sugClose">Close</button></div></div>
+<div class="lb" id="lb" hidden><img id="lbImg" alt="Enlarged shot"></div>
 <div class="cover" id="cover" hidden><div class="card"><h2 id="coverT">Connecting...</h2><p class="mute" id="coverP"></p><button class="go" id="coverB" hidden>Back to start</button></div></div>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -513,141 +536,212 @@ const PREFIX='streetsnap-v3-';
 const COLORS=['#4d6bff','#ff6a3d','#16a36a','#9b3fd6','#d9a000','#e0373b','#0f8fb3','#d6407f'];
 const INTRO_MS=6000,GRACE_MS=1500,PVOTE_MS=25000,MAX_UNLIMITED=20;
 
-/* ---------- Cities: the 120 largest urban areas with Street View, roughly by population ---------- */
-const CITY_TXT=`Tokyo|Japan|35.6595|139.7005|as
-Jakarta|Indonesia|-6.2000|106.8227|as
-Delhi|India|28.6315|77.2167|as
-Mumbai|India|18.9400|72.8350|as
-Manila|Philippines|14.5995|120.9842|as
-São Paulo|Brazil|-23.5505|-46.6333|la
-Seoul|South Korea|37.5665|126.9780|as
-Mexico City|Mexico|19.4326|-99.1332|na
-New York|USA|40.7580|-73.9855|na
-Dhaka|Bangladesh|23.8103|90.4125|as
-Kolkata|India|22.5726|88.3639|as
-Bangkok|Thailand|13.7563|100.5018|as
-Moscow|Russia|55.7558|37.6173|eu
-Buenos Aires|Argentina|-34.6037|-58.3816|la
-Lagos|Nigeria|6.4541|3.3947|af
-Istanbul|Türkiye|41.0082|28.9784|eu
-Bengaluru|India|12.9716|77.5946|as
-Ho Chi Minh City|Vietnam|10.7769|106.7009|as
+/* ---------- Cities: a balanced world list, and the 100 largest US cities ---------- */
+const WORLD_TXT=`Tokyo|Japan|35.6595|139.7005|as
 Osaka|Japan|34.6687|135.5013|as
-Rio de Janeiro|Brazil|-22.9068|-43.1729|la
-Chennai|India|13.0827|80.2707|as
-Los Angeles|USA|34.0522|-118.2437|na
-Hyderabad|India|17.3850|78.4867|as
-Paris|France|48.8566|2.3522|eu
-Lima|Peru|-12.0464|-77.0428|la
-London|UK|51.5072|-0.1276|eu
-Ahmedabad|India|23.0225|72.5714|as
-Bogotá|Colombia|4.7110|-74.0721|la
-Nagoya|Japan|35.1709|136.8815|as
-Kuala Lumpur|Malaysia|3.1390|101.6869|as
+Seoul|South Korea|37.5665|126.9780|as
 Taipei|Taiwan|25.0330|121.5654|as
-Chicago|USA|41.8781|-87.6298|na
-Johannesburg|South Africa|-26.2041|28.0473|af
 Hong Kong|China|22.2793|114.1628|as
-Surat|India|21.1702|72.8311|as
-Pune|India|18.5204|73.8567|as
-Santiago|Chile|-33.4489|-70.6693|la
-Madrid|Spain|40.4168|-3.7038|eu
-Toronto|Canada|43.6532|-79.3832|na
-Belo Horizonte|Brazil|-19.9167|-43.9345|la
 Singapore|Singapore|1.3000|103.8550|as
-Houston|USA|29.7604|-95.3698|na
-Dallas|USA|32.7767|-96.7970|na
-Miami|USA|25.7617|-80.1918|na
-Atlanta|USA|33.7490|-84.3880|na
-Washington, D.C.|USA|38.9072|-77.0369|na
-Barcelona|Spain|41.3874|2.1686|eu
-Saint Petersburg|Russia|59.9343|30.3351|eu
-Guadalajara|Mexico|20.6597|-103.3496|na
-Monterrey|Mexico|25.6866|-100.3161|na
-Sydney|Australia|-33.8688|151.2093|oc
-Melbourne|Australia|-37.8136|144.9631|oc
-Ankara|Türkiye|39.9334|32.8597|eu
+Bangkok|Thailand|13.7563|100.5018|as
+Kuala Lumpur|Malaysia|3.1390|101.6869|as
+Jakarta|Indonesia|-6.2000|106.8227|as
+Manila|Philippines|14.5995|120.9842|as
+Ho Chi Minh City|Vietnam|10.7769|106.7009|as
 Hanoi|Vietnam|21.0285|105.8542|as
-Nairobi|Kenya|-1.2864|36.8172|af
-Philadelphia|USA|39.9526|-75.1652|na
-Surabaya|Indonesia|-7.2575|112.7521|as
-Bandung|Indonesia|-6.9175|107.6191|as
-Recife|Brazil|-8.0476|-34.8770|la
-Fortaleza|Brazil|-3.7319|-38.5267|la
-Porto Alegre|Brazil|-30.0346|-51.2177|la
-Brasília|Brazil|-15.7939|-47.8828|la
-Salvador|Brazil|-12.9777|-38.5016|la
-Medellín|Colombia|6.2442|-75.5812|la
-Jaipur|India|26.9124|75.7873|as
-Lucknow|India|26.8467|80.9462|as
-Busan|South Korea|35.1796|129.0756|as
-Berlin|Germany|52.5200|13.4050|eu
+Mumbai|India|18.9400|72.8350|as
+Delhi|India|28.6315|77.2167|as
+Kyoto|Japan|35.0037|135.7788|as
+Colombo|Sri Lanka|6.9271|79.8612|as
+London|UK|51.5072|-0.1276|eu
+Paris|France|48.8566|2.3522|eu
 Rome|Italy|41.9028|12.4964|eu
-Milan|Italy|45.4642|9.1900|eu
+Barcelona|Spain|41.3874|2.1686|eu
+Lisbon|Portugal|38.7223|-9.1393|eu
+Amsterdam|Netherlands|52.3676|4.9041|eu
+Berlin|Germany|52.5200|13.4050|eu
+Prague|Czechia|50.0755|14.4378|eu
+Vienna|Austria|48.2082|16.3738|eu
+Budapest|Hungary|47.4979|19.0402|eu
+Copenhagen|Denmark|55.6761|12.5683|eu
+Stockholm|Sweden|59.3293|18.0686|eu
+Istanbul|Türkiye|41.0082|28.9784|eu
 Athens|Greece|37.9838|23.7275|eu
-Kyiv|Ukraine|50.4501|30.5234|eu
-Cape Town|South Africa|-33.9249|18.4241|af
-Durban|South Africa|-29.8587|31.0218|af
-Accra|Ghana|5.6037|-0.1870|af
-Dubai|UAE|25.1972|55.2744|af
-Boston|USA|42.3601|-71.0589|na
-Phoenix|USA|33.4484|-112.0740|na
+Dublin|Ireland|53.3498|-6.2603|eu
+Reykjavík|Iceland|64.1466|-21.9426|eu
+New York|USA|40.7580|-73.9855|na
+Los Angeles|USA|34.0522|-118.2437|na
+Chicago|USA|41.8781|-87.6298|na
 San Francisco|USA|37.7749|-122.4194|na
+Las Vegas|USA|36.1147|-115.1728|na
+Miami|USA|25.7617|-80.1918|na
+New Orleans|USA|29.9511|-90.0715|na
 Seattle|USA|47.6062|-122.3321|na
-Detroit|USA|42.3314|-83.0458|na
+Austin|USA|30.2672|-97.7431|na
+Honolulu|USA|21.3069|-157.8583|na
+Toronto|Canada|43.6532|-79.3832|na
 Montréal|Canada|45.5017|-73.5673|na
-Medan|Indonesia|3.5952|98.6722|as
-Curitiba|Brazil|-25.4284|-49.2733|la
+Vancouver|Canada|49.2827|-123.1207|na
+Mexico City|Mexico|19.4326|-99.1332|na
+Guadalajara|Mexico|20.6597|-103.3496|na
+Oaxaca|Mexico|17.0732|-96.7266|na
+Buenos Aires|Argentina|-34.6037|-58.3816|la
+Rio de Janeiro|Brazil|-22.9068|-43.1729|la
+São Paulo|Brazil|-23.5505|-46.6333|la
+Santiago|Chile|-33.4489|-70.6693|la
+Valparaíso|Chile|-33.0472|-71.6127|la
+Lima|Peru|-12.0464|-77.0428|la
+Cusco|Peru|-13.5319|-71.9675|la
+Bogotá|Colombia|4.7110|-74.0721|la
+Medellín|Colombia|6.2442|-75.5812|la
+Cartagena|Colombia|10.3910|-75.4794|la
+Quito|Ecuador|-0.1807|-78.4678|la
+Montevideo|Uruguay|-34.9011|-56.1645|la
+San José|Costa Rica|9.9281|-84.0907|la
+Panama City|Panama|8.9824|-79.5199|la
+Santo Domingo|Dominican Republic|18.4861|-69.9312|la
+San Juan|Puerto Rico|18.4655|-66.1057|la
+Cape Town|South Africa|-33.9249|18.4241|af
+Johannesburg|South Africa|-26.2041|28.0473|af
+Durban|South Africa|-29.8587|31.0218|af
+Nairobi|Kenya|-1.2864|36.8172|af
 Kampala|Uganda|0.3476|32.5825|af
+Lagos|Nigeria|6.4541|3.3947|af
+Accra|Ghana|5.6037|-0.1870|af
 Dakar|Senegal|14.6928|-17.4467|af
+Windhoek|Namibia|-22.5609|17.0658|af
+Dubai|UAE|25.1972|55.2744|af
 Tel Aviv|Israel|32.0853|34.7818|af
 Amman|Jordan|31.9539|35.9106|af
-Campinas|Brazil|-22.9099|-47.0626|la
-Cali|Colombia|3.4516|-76.5320|la
-Quito|Ecuador|-0.1807|-78.4678|la
-Guayaquil|Ecuador|-2.1894|-79.8891|la
-Santo Domingo|Dominican Republic|18.4861|-69.9312|la
-Guatemala City|Guatemala|14.6349|-90.5069|la
-Puebla|Mexico|19.0414|-98.2063|na
-Tijuana|Mexico|32.5149|-117.0382|na
-Nagpur|India|21.1458|79.0882|as
-Indore|India|22.7196|75.8577|as
-Phnom Penh|Cambodia|11.5564|104.9282|as
-Colombo|Sri Lanka|6.9271|79.8612|as
-Almaty|Kazakhstan|43.2220|76.8512|as
-Daegu|South Korea|35.8714|128.6014|as
-Kaohsiung|Taiwan|22.6273|120.3014|as
-Fukuoka|Japan|33.5902|130.4017|as
-Sapporo|Japan|43.0618|141.3545|as
-Davao|Philippines|7.1907|125.4553|as
-Cebu|Philippines|10.3157|123.8854|as
-Semarang|Indonesia|-6.9667|110.4167|as
-Lisbon|Portugal|38.7223|-9.1393|eu
-Manchester|UK|53.4808|-2.2426|eu
-Hamburg|Germany|53.5511|9.9937|eu
-Vienna|Austria|48.2082|16.3738|eu
-Warsaw|Poland|52.2297|21.0122|eu
-Budapest|Hungary|47.4979|19.0402|eu
-Bucharest|Romania|44.4268|26.1025|eu
-Naples|Italy|40.8518|14.2681|eu
-İzmir|Türkiye|38.4237|27.1428|eu
+Doha|Qatar|25.2854|51.5310|af
+Sydney|Australia|-33.8688|151.2093|oc
+Melbourne|Australia|-37.8136|144.9631|oc
 Brisbane|Australia|-27.4698|153.0251|oc
 Perth|Australia|-31.9505|115.8605|oc
-Auckland|New Zealand|-36.8485|174.7633|oc`;
-const CITIES=CITY_TXT.split('\n').map((l,i)=>{const [n,c,a,b,r]=l.split('|');return {n,c,lat:+a,lng:+b,r,rank:i+1}});
-const REGIONS={as:'Asia',eu:'Europe',na:'North America',la:'Latin America & Caribbean',af:'Africa & Middle East',oc:'Oceania'};
+Adelaide|Australia|-34.9285|138.6007|oc
+Hobart|Australia|-42.8821|147.3272|oc
+Cairns|Australia|-16.9186|145.7781|oc
+Auckland|New Zealand|-36.8485|174.7633|oc
+Wellington|New Zealand|-41.2865|174.7762|oc
+Queenstown|New Zealand|-45.0312|168.6626|oc`;
+const USA_TXT=`New York|NY|40.7580|-73.9855
+Los Angeles|CA|34.0522|-118.2437
+Chicago|IL|41.8781|-87.6298
+Houston|TX|29.7604|-95.3698
+Phoenix|AZ|33.4484|-112.0740
+Philadelphia|PA|39.9526|-75.1652
+San Antonio|TX|29.4241|-98.4936
+San Diego|CA|32.7157|-117.1611
+Dallas|TX|32.7767|-96.7970
+Jacksonville|FL|30.3322|-81.6557
+Austin|TX|30.2672|-97.7431
+Fort Worth|TX|32.7555|-97.3308
+San Jose|CA|37.3382|-121.8863
+Columbus|OH|39.9612|-82.9988
+Charlotte|NC|35.2271|-80.8431
+Indianapolis|IN|39.7684|-86.1581
+San Francisco|CA|37.7749|-122.4194
+Seattle|WA|47.6062|-122.3321
+Denver|CO|39.7392|-104.9903
+Oklahoma City|OK|35.4676|-97.5164
+Nashville|TN|36.1627|-86.7816
+Washington|DC|38.9072|-77.0369
+El Paso|TX|31.7619|-106.4850
+Las Vegas|NV|36.1147|-115.1728
+Boston|MA|42.3601|-71.0589
+Detroit|MI|42.3314|-83.0458
+Portland|OR|45.5152|-122.6784
+Louisville|KY|38.2527|-85.7585
+Memphis|TN|35.1495|-90.0490
+Baltimore|MD|39.2904|-76.6122
+Milwaukee|WI|43.0389|-87.9065
+Albuquerque|NM|35.0844|-106.6504
+Tucson|AZ|32.2226|-110.9747
+Fresno|CA|36.7378|-119.7871
+Sacramento|CA|38.5816|-121.4944
+Mesa|AZ|33.4152|-111.8315
+Kansas City|MO|39.0997|-94.5786
+Atlanta|GA|33.7490|-84.3880
+Omaha|NE|41.2565|-95.9345
+Colorado Springs|CO|38.8339|-104.8214
+Raleigh|NC|35.7796|-78.6382
+Long Beach|CA|33.7701|-118.1937
+Virginia Beach|VA|36.8529|-75.9780
+Miami|FL|25.7617|-80.1918
+Oakland|CA|37.8044|-122.2712
+Minneapolis|MN|44.9778|-93.2650
+Tulsa|OK|36.1540|-95.9928
+Bakersfield|CA|35.3733|-119.0187
+Wichita|KS|37.6872|-97.3301
+Arlington|TX|32.7357|-97.1081
+Aurora|CO|39.7294|-104.8319
+Tampa|FL|27.9506|-82.4572
+New Orleans|LA|29.9511|-90.0715
+Cleveland|OH|41.4993|-81.6944
+Honolulu|HI|21.3069|-157.8583
+Anaheim|CA|33.8366|-117.9143
+Lexington|KY|38.0406|-84.5037
+Stockton|CA|37.9577|-121.2908
+Corpus Christi|TX|27.8006|-97.3964
+Henderson|NV|36.0395|-114.9817
+Riverside|CA|33.9806|-117.3755
+Newark|NJ|40.7357|-74.1724
+Saint Paul|MN|44.9537|-93.0900
+Santa Ana|CA|33.7455|-117.8677
+Cincinnati|OH|39.1031|-84.5120
+Irvine|CA|33.6846|-117.8265
+Orlando|FL|28.5383|-81.3792
+Pittsburgh|PA|40.4406|-79.9959
+St. Louis|MO|38.6270|-90.1994
+Greensboro|NC|36.0726|-79.7920
+Jersey City|NJ|40.7178|-74.0431
+Anchorage|AK|61.2181|-149.9003
+Lincoln|NE|40.8136|-96.7026
+Plano|TX|33.0198|-96.6989
+Durham|NC|35.9940|-78.8986
+Buffalo|NY|42.8864|-78.8784
+Chandler|AZ|33.3062|-111.8413
+Chula Vista|CA|32.6401|-117.0842
+Toledo|OH|41.6528|-83.5379
+Madison|WI|43.0731|-89.4012
+Gilbert|AZ|33.3528|-111.7890
+Reno|NV|39.5296|-119.8138
+Fort Wayne|IN|41.0793|-85.1394
+North Las Vegas|NV|36.1989|-115.1175
+St. Petersburg|FL|27.7676|-82.6403
+Lubbock|TX|33.5779|-101.8552
+Irving|TX|32.8140|-96.9489
+Laredo|TX|27.5306|-99.4803
+Winston-Salem|NC|36.0999|-80.2442
+Chesapeake|VA|36.7682|-76.2875
+Glendale|AZ|33.5387|-112.1860
+Garland|TX|32.9126|-96.6389
+Scottsdale|AZ|33.4942|-111.9261
+Norfolk|VA|36.8508|-76.2859
+Boise|ID|43.6150|-116.2023
+Fremont|CA|37.5485|-121.9886
+Spokane|WA|47.6588|-117.4260
+Santa Clarita|CA|34.3917|-118.5426
+Baton Rouge|LA|30.4515|-91.1871
+Richmond|VA|37.5407|-77.4360`;
+const ST_REG={NY:'ne',PA:'ne',MA:'ne',NJ:'ne',IL:'mw',OH:'mw',IN:'mw',MI:'mw',WI:'mw',MN:'mw',MO:'mw',KS:'mw',NE:'mw',TX:'s',FL:'s',NC:'s',TN:'s',GA:'s',KY:'s',MD:'s',DC:'s',OK:'s',VA:'s',LA:'s',CA:'w',AZ:'w',NV:'w',CO:'w',WA:'w',OR:'w',NM:'w',HI:'w',AK:'w',ID:'w'};
+const WORLD=WORLD_TXT.split('\n').map(l=>{const [n,c,a,b,r]=l.split('|');return {n,c,lat:+a,lng:+b,r,map:'world'}});
+const USA=USA_TXT.split('\n').map(l=>{const [n,c,a,b]=l.split('|');return {n,c,lat:+a,lng:+b,r:ST_REG[c]||'s',map:'usa'}});
+const ALLC=WORLD.concat(USA);
+const REGIONS={as:'Asia',eu:'Europe',na:'North America',la:'Latin America',af:'Africa & Middle East',oc:'Oceania'};
+const UREGIONS={ne:'Northeast',mw:'Midwest',s:'South',w:'West'};
 
 /* ---------- Standard prompts ---------- */
 const STD=['Strangest Person','Best Landscape','Funniest Moment','Strangest Item','Best Album Cover','Most Interesting Vehicle','Funniest Advertisement','Coolest Building'];
 const PRESETS={
-  classic:{name:'Classic',desc:'3 rounds · 3 min · 1 save',v:{rounds:3,shoot:180,photos:2,saves:1,saveSec:30,pitch:30,pick:20,vote:45}},
-  marathon:{name:'Marathon',desc:'10 rounds · 3 min · 2 saves',v:{rounds:10,shoot:180,photos:2,saves:2,saveSec:30,pitch:30,pick:20,vote:45}},
-  speed:{name:'Speed',desc:'10 rounds · 90 s · 1 save of +10 s',v:{rounds:10,shoot:90,photos:1,saves:1,saveSec:10,pitch:20,pick:20,vote:30}},
-  custom:{name:'Custom',desc:'Your own mix',v:null}
+  classic:{name:'Classic',desc:'3 rounds · 3 min|(1) +30s save',v:{rounds:3,shoot:180,photos:2,saves:1,saveSec:30,pick:20,vote:45}},
+  marathon:{name:'Marathon',desc:'10 rounds · 3 min|(2) +30s saves',v:{rounds:10,shoot:180,photos:2,saves:2,saveSec:30,pick:20,vote:45}},
+  speed:{name:'Speed',desc:'10 rounds · 90 s|(1) +10s save',v:{rounds:10,shoot:90,photos:1,saves:1,saveSec:10,pick:20,vote:30}},
+  custom:{name:'Custom',desc:'Your own mix|any timing',v:null}
 };
-const PKEYS=['rounds','shoot','photos','saves','saveSec','pitch','pick','vote'];
+const PKEYS=['rounds','shoot','photos','saves','saveSec','pick','vote'];
 const cityLabel=c=>c.n+(c.c?', '+c.c:'');
-const CITY_BY=Object.fromEntries(CITIES.map(c=>[cityLabel(c).toLowerCase(),c]));
+const CITY_BY=Object.fromEntries(ALLC.map(c=>[cityLabel(c).toLowerCase(),c]));
 
 /* ---------- Utilities ---------- */
 const ss={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}};
@@ -656,7 +750,7 @@ const rid=n=>{const a='abcdefghijkmnpqrstuvwxyz23456789';let s='';for(let i=0;i<
 const roomCode=()=>String(Math.floor(1000+Math.random()*9000));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const clean=(s,n=20)=>String(s??'').replace(/[\u0000-\u001f]/g,'').trim().slice(0,n);
-const fmtSave=sec=>{sec=+sec||30;return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')};
+const fmtSave=sec=>(+sec||30)+'s';
 const fmt=ms=>{if(ms==null)return'∞';const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const color=id=>{let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))>>>0;return COLORS[h%COLORS.length]};
 const avatar=p=>`<span class="av" style="background:${color(p.id)}">${esc((p.name||'?')[0].toUpperCase())}</span>`;
@@ -686,6 +780,7 @@ const sfx={ctx:null,master:null,vol:.7,muted:ls.get('ss-mute')==='1',
   pop(){this.tone(420,.12,'sine',.2,0,900)},
   extend(){this.tone(520,.15,'triangle',.18);this.tone(780,.25,'triangle',.18,.12)},
   drum(){for(let i=0;i<14;i++)this.noise(.05,.15+i*.012,i*.06,180)},
+  honk(v){v=(+v||0)%4;if(v===0){this.tone(520,.14,'square',.22,0,380);this.tone(500,.2,'square',.22,.17,340)}else if(v===1){[233,277,349].forEach(f=>{for(let i=0;i<3;i++)this.tone(f,.28,'sawtooth',.09,i*.33)})}else if(v===2){this.tone(140,.25,'sine',.3,0,900);this.tone(900,.35,'sine',.25,.25,160)}else{for(let i=0;i<3;i++)this.tone(640,.11,'square',.18,i*.14,300)}},
   fanfare(){[523,659,784,1047,0,784,1047].forEach((f,i)=>f&&this.tone(f,i===6?.7:.22,'triangle',.18,i*.13))}
 };
 document.addEventListener('pointerdown',()=>sfx.init(),{capture:true});
@@ -725,12 +820,12 @@ let myId=ss.get('ss-id');if(!myId){myId=rid(10);ss.set('ss-id',myId)}
 let myName='',isHost=false,peer=null,hostConn=null,S=null,H=null,kicked=false;
 const conns=new Map();
 const G={};const mine={};const X={};
-const DEFAULTS={preset:'classic',...PRESETS.classic.v,regions:Object.keys(REGIONS),top:120,same:true,mystery:false,spread:4023,std:STD.map((_,i)=>i),pp:true,pac:false,cvote:false,myprompts:'',places:'',key:''};
+const DEFAULTS={preset:'classic',...PRESETS.classic.v,regions:Object.keys(REGIONS),uregions:Object.keys(UREGIONS),map:'world',same:true,mystery:false,spread:4023,std:STD.map((_,i)=>i),pp:true,pac:false,cvote:false,myprompts:'',places:'',key:''};
 
 /* ---------- Host logic ---------- */
 function newHost(code){
-  let saved={};try{saved=JSON.parse(ls.get('ss-settings7')||'{}')}catch(e){}
-  return {code,phase:'lobby',round:0,settings:{...DEFAULTS,...saved},players:new Map(),prompt:'',pwin:0,cwin:0,locs:{},deadline:null,timer:null,sug:{p:[],c:[]},sugUsed:new Set(),cq:[],steps:[],paused:false,pauseLeft:0,
+  let saved={};try{saved=JSON.parse(ls.get('ss-settings8')||'{}')}catch(e){}
+  return {code,phase:'lobby',round:0,settings:{...DEFAULTS,...saved},players:new Map(),prompt:'',pwin:0,cwin:0,locs:{},deadline:null,timer:null,sug:{p:[],c:[]},sugUsed:new Set(),cq:[],steps:[],paused:false,pauseLeft:0,honkT:new Map(),
     pitches:new Map(),pready:new Set(),ballot:[],pvotes:new Map(),subs:new Map(),ready:new Set(),locked:new Set(),shots:new Map(),extras:new Map(),votes:new Map(),saves:new Map(),items:[],results:null,history:[],bagP:[],bagC:[]};
 }
 function pub(){
@@ -747,7 +842,8 @@ function push(){const s=pub();for(const c of conns.values()){try{if(c.open)c.sen
 function sendTo(pid,m){if(pid===myId){onMsg(m);return}const c=conns.get(pid);try{if(c&&c.open)c.send(m)}catch(e){}}
 function sendAll(m){for(const p of H.players.values())sendTo(p.id,m)}
 function listPool(){const st=H.settings;let l=STD.filter((_,i)=>(st.std||[]).includes(i));l=l.concat(String(st.myprompts||'').split('\n').map(x=>clean(x,80)).filter(Boolean));return l.length?l:STD}
-function cityPool(){const st=H.settings;let l=CITIES.filter(c=>c.rank<=st.top&&st.regions.includes(c.r)).concat(parsePlaces(st.places));for(const x of H.sug.c){const c=CITY_BY[x.t.toLowerCase()];if(c&&!l.includes(c))l.push(c)}return l.length?l:CITIES}
+function mapCities(st){return st.map==='usa'?USA.filter(c=>(st.uregions||[]).includes(c.r)):WORLD.filter(c=>(st.regions||[]).includes(c.r))}
+function cityPool(){const st=H.settings;let l=mapCities(st);for(const x of H.sug.c){const c=CITY_BY[x.t.toLowerCase()];if(c&&!l.includes(c))l.push(c)}return l.length?l:(st.map==='usa'?USA:WORLD)}
 function draw(bag,pool){if(!H[bag].length)H[bag]=shuffle(pool);return H[bag].pop()}
 const pickCity=()=>{const c=H.cq.length?H.cq.pop():draw('bagC',cityPool());return {n:c.n,c:c.c,lat:c.lat,lng:c.lng,small:c.small?1:0}};
 const active=()=>[...H.players.values()].filter(p=>p.on);
@@ -758,7 +854,7 @@ function nextRound(){
   H.subs=new Map();H.ready=new Set();H.locked=new Set();H.shots=new Map();H.extras=new Map();H.votes=new Map();H.items=[];H.results=null;
   if(cityVoteOn())H.locs={};else if(H.settings.same)H.locs={all:pickCity()};else{H.locs={};for(const p of active())H.locs[p.id]=pickCity()}
   H.steps=H.settings.pac?['city','prompt','go']:['prompt','city','go'];
-  if(H.settings.pp){H.phase='pitch';setTimer(+H.settings.pitch*1000,endPitch,600);push()}else nextStep();
+  nextStep();
 }
 const cityVoteOn=()=>!!(H.settings.cvote&&H.settings.same);
 function nextStep(){
@@ -771,7 +867,7 @@ function endPitch(){if(H.phase!=='pitch')return;clearTimeout(H.timer);nextStep()
 function buildBallot(){
   const seen=new Set(),user=[];
   for(const t of H.pitches.values()){const k=t.toLowerCase();if(!seen.has(k)){seen.add(k);user.push({text:t,src:'player'})}}
-  let ns=0;for(const x of shuffle(H.sug.p)){const k=x.t.toLowerCase();if(ns>=2)break;if(seen.has(k)||H.sugUsed.has(k))continue;seen.add(k);ns++;user.push({text:x.t,src:'sug'})}
+  let ns=0;if(H.settings.pp)for(const x of shuffle(H.sug.p)){const k=x.t.toLowerCase();if(ns>=2)break;if(seen.has(k)||H.sugUsed.has(k))continue;seen.add(k);ns++;user.push({text:x.t,src:'sug'})}
   const need=Math.max(3,5-user.length),game=[];let guard=0;
   while(game.length<need&&guard++<300){const p=draw('bagP',listPool());if(!seen.has(p.toLowerCase())){seen.add(p.toLowerCase());game.push({text:p,src:'game'})}}
   H.ballot=shuffle(user.concat(game)).map((b,i)=>({id:'b'+i,...b}));
@@ -869,8 +965,12 @@ function hostHandle(pid,m,conn){
     const lim=+H.settings.saves,used=H.saves.get(pid)||0;if(lim<99&&used>=lim)return err('No time saves left.');
     const sec=+H.settings.saveSec||30;H.saves.set(pid,used+1);const left=Math.max(0,H.deadline-Date.now());setTimer(left+sec*1000,endShoot,GRACE_MS);
     sendAll({t:'fx',k:'extend',name:H.players.get(pid).name,sec});push();
+  }else if(m.t==='honk'&&H.paused){
+    const now=Date.now();if((H.honkT.get(pid)||0)>now-1200)return;H.honkT.set(pid,now);
+    sendAll({t:'fx',k:'honk',name:H.players.get(pid).name,v:Math.floor(Math.random()*4)});
   }else if(m.t==='sug'&&H.phase==='lobby'){
     const who=H.players.get(pid),list=m.k==='c'?H.sug.c:H.sug.p;if(list.length>=40)return err('Suggestion list is full.');
+    if(m.k!=='c'&&!H.settings.pp)return err('Prompt suggestions are off.');
     let t=clean(m.text,80);if(!t)return;
     if(m.k==='c'){const c=CITY_BY[t.toLowerCase()];if(!c)return err('Pick a city from the list.');t=cityLabel(c)}
     if(list.some(x=>x.t.toLowerCase()===t.toLowerCase()))return err('Already suggested.');
@@ -935,13 +1035,14 @@ function onMsg(m){
   else if(m.t==='fx'){
     if(m.k==='extend'){sfx.extend();toast('+'+fmtSave(m.sec)+' · '+clean(m.name)+' used a time save');cue={...cue,60:0,30:0,up:0,last:0,auto:0}}
     else if(m.k==='join')sfx.pop();
+    else if(m.k==='honk'){sfx.honk(m.v);toast(clean(m.name)+' honked at the host',1400);const c=$('#pauseCard');c.classList.remove('honked');void c.offsetWidth;c.classList.add('honked')}
     else if(m.k==='err')toast(clean(m.m,120));
   }
 }
 
 /* ---------- State → screen ---------- */
 let deadline=null,lastKey='',myVote=null,myRanks=[],myPV=null,cue={},phaseStartRemain=0;
-const SCREEN={lobby:'lobby',pitch:'pitch',pvote:'pvote',cvote:'pvote',intro:'play',shoot:'play',pick:'pick',vote:'vote',reveal:'reveal',final:'final'};
+const SCREEN={lobby:'lobby',pvote:'pvote',cvote:'pvote',intro:'play',shoot:'play',pick:'pick',vote:'vote',reveal:'reveal',final:'final'};
 function applyState(s){
   if(!s||typeof s!=='object')return;
   const key=s.phase+':'+s.round,prev=S&&S.phase;
@@ -954,11 +1055,10 @@ function onPhase(ph,prev){
   if(ph==='pick'&&ed&&!$('#ed').hidden)edSubmit(true);
   if(ph!=='shoot'&&ph!=='intro'&&ph!=='pick')closeEditor();
   if(ph==='lobby'){for(const k in G)delete G[k];for(const k in mine)delete mine[k];for(const k in X)delete X[k];albumKey='';vgalKey='';revealKey='';finalKey=''}
-  if(ph==='pitch'){myPV=null;$('#pitchIn').value='';$('#pitchStatus').textContent='';slam(`<div class="k">ROUND</div><div class="h">${S.round} / ${S.total}</div>`,'',1300);sfx.whoosh();setTimeout(()=>{if(S.phase==='pitch'&&$('#intro').hidden)$('#pitchIn').focus()},1400)}
-  if(ph==='pvote'||ph==='cvote'){const first=!['pitch','pvote','cvote'].includes(prev);slam(first?`<div class="k">ROUND</div><div class="h">${S.round} / ${S.total}</div>`:`<div class="k">${ph==='cvote'?'PICK THE CITY':'PICK THE PROMPT'}</div><div class="h">Vote!</div>`,'',first?1300:1000);sfx.whoosh()}
+  if(ph==='pvote'||ph==='cvote'){const first=!['pvote','cvote'].includes(prev);slam(first?`<div class="k">ROUND</div><div class="h">${S.round} / ${S.total}</div>`:`<div class="k">${ph==='cvote'?'PICK THE CITY':'PICK THE PROMPT'}</div><div class="h">Vote!</div>`,'',first?1300:1000);sfx.whoosh()}
   if(ph==='intro'){resetShoot();playIntro(S.remain)}
   if(ph==='shoot'){if(prev==='intro'){slam('<div class="h">GO!</div>','go',800);sfx.go()}}
-  if(ph==='pick'){startPick();if(prev==='shoot'){slam('<div class="k">HUNT OVER</div><div class="h">Pick your best</div>','',1100);sfx.whoosh()}}
+  if(ph==='pick'){startPick();if(prev==='shoot'){slam('<div class="k">TIME\'S UP</div><div class="h">Pick your best</div>','',1100);sfx.whoosh()}}
   if(ph==='vote'){slam('<div class="h">Vote!</div>','',1000);sfx.whoosh()}
 }
 function playIntro(remain){
@@ -977,11 +1077,10 @@ const me=()=>S.players.find(p=>p.id===myId)||{};
 const onPlayers=()=>S.players.filter(p=>p.on);
 function render(){
   if(!S)return;
-  $('#hCode').hidden=false;$('#hCode').textContent='Room '+S.code;
-  $('#hMe').hidden=false;$('#hMe').textContent=myName+(isHost?' (host)':'');$('#leave').hidden=false;
   const ph=S.phase;
-  ({lobby:renderLobby,pitch:renderPitch,pvote:renderPVote,cvote:renderPVote,intro:renderShoot,shoot:renderShoot,pick:renderPick,vote:renderVote,reveal:renderReveal,final:renderFinal}[ph]||(()=>{}))();
-  $('#pauseOv').hidden=!(S.paused&&ph==='shoot');$('#resume').hidden=!isHost;$('#pauseTxt').textContent=isHost?'Everyone is waiting on you.':'The host paused the hunt.';
+  $('#corner').hidden=ph==='lobby';$('#hCode').hidden=false;$('#hCode').textContent='ROOM '+S.code;$('#cLeave').hidden=false;
+  ({lobby:renderLobby,pvote:renderPVote,cvote:renderPVote,intro:renderShoot,shoot:renderShoot,pick:renderPick,vote:renderVote,reveal:renderReveal,final:renderFinal}[ph]||(()=>{}))();
+  $('#pauseOv').hidden=!(S.paused&&ph==='shoot');$('#resume').hidden=!isHost;$('#pauseTxt').textContent=isHost?'Everyone is waiting on you.':'The host paused the game.';$('#honk').hidden=isHost;
   const id='s-'+SCREEN[ph];
   for(const el of $$('.screen'))el.hidden=el.id!==id;
 }
@@ -991,29 +1090,34 @@ function placeName(l,hide){if(!l)return'';if(hide)return'Mystery city';return l.
 /* ---------- Lobby ---------- */
 const form=$('#set');
 form.rounds.innerHTML=Array.from({length:20},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join('');
-$('#regions').innerHTML=Object.entries(REGIONS).map(([k,v])=>`<label class="ck"><input type="checkbox" name="reg" value="${k}"> ${v} <span class="small mute">(${CITIES.filter(c=>c.r===k).length})</span></label>`).join('');
+let regMap='';
+function regionsUI(map){if(regMap===map)return;regMap=map;const R=map==='usa'?UREGIONS:REGIONS,L=map==='usa'?USA:WORLD,nm=map==='usa'?'ureg':'reg';
+  $('#regions').innerHTML=Object.entries(R).map(([k,v])=>`<label class="ck"><input type="checkbox" name="${nm}" value="${k}"> ${v} <span class="small mute">(${L.filter(c=>c.r===k).length})</span></label>`).join('');
+  $('#cityList').innerHTML=L.map(c=>`<option value="${esc(cityLabel(c))}">`).join('')}
+regionsUI('world');
 $('#std').innerHTML=STD.map((t,i)=>`<label class="ck"><input type="checkbox" name="stdp" value="${i}"> ${esc(t)}</label>`).join('');
-$('#presets').innerHTML=Object.entries(PRESETS).map(([k,p])=>`<button type="button" data-p="${k}">${p.name}<span>${p.desc}</span></button>`).join('');
+$('#presets').innerHTML=Object.entries(PRESETS).map(([k,p])=>`<button type="button" data-p="${k}">${p.name}<span>${p.desc.replace('|','<br>')}</span></button>`).join('');
 function fillForm(st){
-  for(const k of [...PKEYS,'top','spread'])form[k].value=st[k];
-  form.same.checked=st.same;form.mystery.checked=st.mystery;form.cvote.checked=!!st.cvote;form.pac.checked=!!st.pac;
-  for(const c of form.querySelectorAll('[name=reg]'))c.checked=st.regions.includes(c.value);
+  for(const k of [...PKEYS,'spread'])form[k].value=st[k];
+  form.same.checked=st.same;form.cvote.checked=!!st.cvote;form.pac.checked=!!st.pac;form.map.value=st.map||'world';regionsUI(st.map||'world');
+  for(const c of form.querySelectorAll('[name=reg]'))c.checked=(st.regions||[]).includes(c.value);
+  for(const c of form.querySelectorAll('[name=ureg]'))c.checked=(st.uregions||[]).includes(c.value);
   for(const c of form.querySelectorAll('[name=stdp]'))c.checked=(st.std||[]).includes(+c.value);
   form.pp.checked=!!st.pp;
   for(const b of $$('#presets button'))b.classList.toggle('on',b.dataset.p===st.preset);
-  if(document.activeElement!==form.myprompts)form.myprompts.value=st.myprompts||'';
-  if(document.activeElement!==form.places)form.places.value=st.places||'';
   if(document.activeElement!==form.key)form.key.value=isHost?st.key:(st.key?'Set by host':'');
 }
 function matchPreset(st){for(const [k,p] of Object.entries(PRESETS))if(p.v&&PKEYS.every(x=>+st[x]===p.v[x]))return k;return'custom'}
 function readForm(){
-  const st={top:+form.top.value,spread:+form.spread.value,same:form.same.checked,mystery:form.mystery.checked,cvote:form.cvote.checked,pac:form.pac.checked,
-    regions:[...form.querySelectorAll('[name=reg]:checked')].map(c=>c.value),std:[...form.querySelectorAll('[name=stdp]:checked')].map(c=>+c.value),pp:form.pp.checked,
-    myprompts:form.myprompts.value.slice(0,4000),places:form.places.value.slice(0,4000),key:form.key.value.trim().slice(0,100)};
+  const cur=(H&&H.settings)||DEFAULTS,map=form.map.value||'world';
+  const st={spread:+form.spread.value,same:form.same.checked,mystery:false,cvote:form.cvote.checked,pac:form.pac.checked,map,
+    regions:regMap==='world'?[...form.querySelectorAll('[name=reg]:checked')].map(c=>c.value):cur.regions,
+    uregions:regMap==='usa'?[...form.querySelectorAll('[name=ureg]:checked')].map(c=>c.value):cur.uregions,std:[...form.querySelectorAll('[name=stdp]:checked')].map(c=>+c.value),pp:form.pp.checked,
+    myprompts:'',places:'',key:form.key.value.trim().slice(0,100)};
   for(const k of PKEYS)st[k]=+form[k].value;st.preset=matchPreset(st);return st;
 }
-function saveSettings(st){H.settings=st;ls.set('ss-settings7',JSON.stringify(st));H.bagP=[];H.bagC=[];clearTimeout(form.t);form.t=setTimeout(push,200)}
-form.addEventListener('input',()=>{if(!isHost||!H||H.phase!=='lobby')return;saveSettings(readForm());fillForm(H.settings)});
+function saveSettings(st){H.settings=st;ls.set('ss-settings8',JSON.stringify(st));H.bagP=[];H.bagC=[];clearTimeout(form.t);form.t=setTimeout(push,200)}
+form.addEventListener('input',e=>{if(!isHost||!H||H.phase!=='lobby')return;const st=readForm();if(e.target.name==='map')regionsUI(st.map);saveSettings(st);fillForm(H.settings)});
 $('#presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!isHost||!H||H.phase!=='lobby')return;const p=PRESETS[b.dataset.p];const st={...readForm(),...(p.v||{}),preset:b.dataset.p};saveSettings(st);fillForm(st)});
 const baseLink=()=>location.origin+location.pathname.replace(/index\.html?$/i,'');
 let qrFor='';
@@ -1024,44 +1128,48 @@ function renderLobby(){
   $('#plist').innerHTML=S.players.map(p=>`<li class="${p.on?'':'off'}">${avatar(p)}<span>${esc(p.name)}</span><span class="tag">${p.id===S.host?'HOST':p.id===myId?'YOU':''}</span>${isHost&&p.id!==myId?`<button class="kick" data-kick="${esc(p.id)}" title="Kick ${esc(p.name)}">✕</button>`:''}</li>`).join('');
   fillForm(S.settings);renderSug();
   for(const el of form.elements)el.disabled=!isHost;
-  $('#setTitle').textContent=isHost?'Settings':'Settings (host only)';
   $('#start').hidden=!isHost;
   const n=onPlayers().length;
-  $('#startNote').textContent=isHost?`${n} player${n===1?'':'s'}`+(n<2?' · voting needs 2+':''):'Waiting for host…';
+  $('#startNote').textContent=isHost?(n<2?'Voting needs 2+ players':''):'Waiting for the host to start…';$('#pCount').textContent=n;
+  $('#sugPRow').hidden=!S.settings.pp;
 }
-$('#cityList').innerHTML=CITIES.map(c=>`<option value="${esc(cityLabel(c))}">`).join('');
 function renderSug(){
   const sg=S.sug||{p:[],c:[]},chip=(x,k,i)=>`<span>${esc(x.t)} <i>· ${esc(x.by===myId?'you':x.name)}</i>${x.by===myId||isHost?`<button data-us="${k}" data-i="${i}" title="Remove">✕</button>`:''}</span>`;
+  const tot=sg.p.length+sg.c.length;$('#sugView').textContent=`View suggestions (${tot})`;
   const k=JSON.stringify(sg);if($('#sugList').dataset.k===k)return;$('#sugList').dataset.k=k;
-  $('#sugList').innerHTML=sg.p.map((x,i)=>chip(x,'p',i)).join('')+sg.c.map((x,i)=>chip(x,'c',i)).join('');
+  const row=(x,k,i)=>`<div>${esc(x.t)}<i>${esc(x.by===myId?'you':x.name)}</i>${x.by===myId||isHost?`<button data-us="${k}" data-i="${i}" title="Remove">✕</button>`:''}</div>`;
+  $('#sugList').innerHTML=(tot?'':'<p class="mute">No suggestions yet.</p>')+(sg.p.length?`<div class="sgroup"><h4>PROMPTS</h4>${sg.p.map((x,i)=>row(x,'p',i)).join('')}</div>`:'')+(sg.c.length?`<div class="sgroup" style="margin-top:10px"><h4>CITIES</h4>${sg.c.map((x,i)=>row(x,'c',i)).join('')}</div>`:'');
 }
-function addSug(k){const el=$(k==='p'?'#sugP':'#sugC'),t=clean(el.value,80);if(!t)return;send({t:'sug',k,text:t});el.value='';sfx.pop()}
+function addSug(k){const el=$(k==='p'?'#sugP':'#sugC'),t=clean(el.value,80);if(!t)return;send({t:'sug',k,text:t});el.value='';sfx.pop();plusOne(el.nextElementSibling)}
+function plusOne(btn){const r=btn.getBoundingClientRect(),d=document.createElement('span');d.className='plus1';d.textContent='+1';d.style.left=(r.left+r.width/2)+'px';d.style.top=(r.top-4)+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),950)}
+$('#sugView').addEventListener('click',()=>{$('#sugModal').hidden=false});
+$('#sugClose').addEventListener('click',()=>{$('#sugModal').hidden=true});
+$('#sugModal').addEventListener('click',e=>{if(e.target.id==='sugModal')$('#sugModal').hidden=true});
 $('#sugPGo').addEventListener('click',()=>addSug('p'));$('#sugCGo').addEventListener('click',()=>addSug('c'));
 $('#sugP').addEventListener('keydown',e=>{if(e.key==='Enter')addSug('p')});$('#sugC').addEventListener('keydown',e=>{if(e.key==='Enter')addSug('c')});
 $('#sugList').addEventListener('click',e=>{const b=e.target.closest('[data-us]');if(b)send({t:'unsug',k:b.dataset.us,i:+b.dataset.i})});
 $('#plist').addEventListener('click',e=>{const b=e.target.closest('[data-kick]');if(b)hostAction('kick',b.dataset.kick)});
 $('#copy').addEventListener('click',async()=>{const v=baseLink()+'#'+(S?S.code:'');try{await navigator.clipboard.writeText(v);toast('Link copied')}catch(e){toast('Couldn\'t copy. Share the code.')}});
 
-/* ---------- Pitch & prompt vote ---------- */
-function renderPitch(){
-  $('#kRound').textContent=roundLabel();
-  const m=me();
-  $('#pitchWho').innerHTML=onPlayers().map(p=>`<span class="${p.pitched?'y':''}">${esc(p.name)}${p.pitched?' ✓':''}</span>`).join('');
-  $('#endPitch').hidden=!isHost;
-  if(m.pitched&&!$('#pitchStatus').textContent)$('#pitchStatus').textContent='Pitched ✓';
-}
-function doPitch(skip){const t=skip?'':clean($('#pitchIn').value,80);if(!skip&&!t){$('#pitchIn').focus();return}send({t:'pitch',text:t});sfx.pop();
-  $('#pitchStatus').textContent=t?`Pitched: "${t}" ✓`:'Skipped'}
-$('#pitchGo').addEventListener('click',()=>doPitch(false));
-$('#pitchSkip').addEventListener('click',()=>doPitch(true));
-$('#pitchIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();doPitch(false)}});
-$('#endPitch').addEventListener('click',()=>hostAction('endPitch'));
+/* ---------- Prompt & city vote ---------- */
 let ballotKey='';
+function skyArt(name){
+  let h=2166136261;for(const ch of name)h=Math.imul(h^ch.charCodeAt(0),16777619);
+  let a=h>>>0;const rnd=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const P=[['#1b1150','#7b2a8f','#ff6a3d'],['#0f1d4a','#2f4bb8','#ff9447'],['#2a0e3d','#b33a5e','#ffb36b'],['#0b2a3d','#1f7a8c','#ffd166'],['#1d0b3a','#5b2a8f','#ff4f8b']][Math.floor(rnd()*5)];
+  let back='',front='',win='';
+  for(let x=-10;x<300;){const w=18+rnd()*30,ht=50+rnd()*70;back+=`<rect x="${x.toFixed(0)}" y="${(180-ht).toFixed(0)}" width="${w.toFixed(0)}" height="${ht.toFixed(0)}"/>`;x+=w+2}
+  for(let x=-6;x<300;){const w=16+rnd()*34,ht=28+rnd()*62,y=180-ht;front+=`<rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="${w.toFixed(0)}" height="${ht.toFixed(0)}"/>`;
+    for(let wy=y+6;wy<172;wy+=9)for(let wx=x+4;wx<x+w-5;wx+=7)if(rnd()<.22)win+=`<rect x="${wx.toFixed(0)}" y="${wy.toFixed(0)}" width="3" height="4"/>`;x+=w+1}
+  const sun=`<circle cx="${(60+rnd()*180).toFixed(0)}" cy="${(95+rnd()*25).toFixed(0)}" r="${(16+rnd()*14).toFixed(0)}" fill="${P[2]}" opacity=".9"/>`;
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 180" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${P[0]}"/><stop offset=".65" stop-color="${P[1]}"/><stop offset="1" stop-color="${P[2]}"/></linearGradient></defs><rect width="300" height="180" fill="url(#g)"/>${sun}<g fill="#000" opacity=".28">${back}</g><g fill="#0d0826">${front}</g><g fill="#ffd27a" opacity=".85">${win}</g></svg>`;
+  return 'data:image/svg+xml,'+encodeURIComponent(svg);
+}
 function renderPVote(){
   const cv=S.phase==='cvote',l=myLoc();$('#qTitle').textContent=cv?'Vote for a city':'Vote for a prompt';
   $('#qRound').textContent=roundLabel()+(!cv&&S.settings.pac&&l&&!S.settings.mystery?' · '+placeName(l).toUpperCase():'');
   const b=S.ballot||[],key=S.phase+S.round+':'+b.map(x=>x.id).join();
-  if(key!==ballotKey){ballotKey=key;$('#ballot').innerHTML=b.map((x,i)=>`<button class="pcard ${x.src}" data-id="${esc(x.id)}" style="animation-delay:${i*80}ms"><span>${esc(x.text)}</span><span style="display:flex;align-items:center;gap:8px"><em>${{player:'PLAYER',sug:'SUGGESTED',city:'CITY'}[x.src]||'GAME'}</em><span class="vstack" data-vs="${esc(x.id)}"></span></span></button>`).join('')}
+  if(key!==ballotKey){ballotKey=key;$('#ballot').innerHTML=b.map((x,i)=>`<button class="pcard ${x.src}" data-id="${esc(x.id)}" style="animation-delay:${i*80}ms,${i*0.35}s${x.src==='city'?`;background-image:linear-gradient(rgba(7,5,26,.1) 30%,rgba(7,5,26,.8)),url('${skyArt(x.text)}')`:''}"><span>${esc(x.text)}</span><span style="display:flex;align-items:center;gap:8px"><em>${{player:'PLAYER',sug:'SUGGESTED',city:'CITY'}[x.src]||'GAME'}</em><span class="vstack" data-vs="${esc(x.id)}"></span></span></button>`).join('')}
   for(const el of $$('#ballot .pcard'))el.classList.toggle('on',el.dataset.id===myPV);
   const n=onPlayers().filter(p=>p.pvoted).length;
   $('#pvStatus').textContent=(myPV?'Voted ✓':'Tap one')+` · ${n}/${onPlayers().length} voted`;
@@ -1077,6 +1185,7 @@ const useKey=()=>!!S.settings.key&&!keyBroken;
 function myLoc(){return S.locs[myId]||S.locs.all||null}
 function resetShoot(){snaps=[];picked=new Set();locked=false;view=null;rollOpen=false;$('#rollPop').hidden=true;closeEditor();renderRollTile()}
 function setHint(t){const h=$('#vhint');h.textContent=t;h.hidden=!t}
+function veil(on,txt){$('#viewer').classList.toggle('loading',on);$('#veil').hidden=!on;if(txt)$('#veilTxt').textContent=txt}
 function spread(base){return base.small?Math.min(1609,S.settings.spread):+S.settings.spread||4023}
 function setupViewer(reroll,tries=0){
   const base=myLoc();if(!base)return;
@@ -1084,9 +1193,14 @@ function setupViewer(reroll,tries=0){
   if(useKey()){keyViewer(base);return}
   const p=jitter(base,spread(base)),hd=Math.floor(Math.random()*360);
   view.loc={...base,lat:p.lat,lng:p.lng};
-  $('#viewer').innerHTML=`<iframe title="Street View" allowfullscreen referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?layer=c&cbll=${p.lat.toFixed(6)},${p.lng.toFixed(6)}&cbp=11,${hd},0,0,0&output=svembed"></iframe>`;
+  veil(true,tries?'No Street View there. Moving you…':'Finding a street…');
+  const tok=view.token,f=document.createElement('iframe');
+  f.title='Street View';f.allowFullscreen=true;f.referrerPolicy='no-referrer-when-downgrade';
+  f.src=`https://www.google.com/maps?layer=c&cbll=${p.lat.toFixed(6)},${p.lng.toFixed(6)}&cbp=11,${hd},0,0,0&output=svembed`;
+  let done=false;const settle=()=>{if(done||!view||view.token!==tok)return;done=true;if(capOn())coverageCheck(tok,1400);else setTimeout(()=>{if(view&&view.token===tok)veil(false)},1100)};
+  f.addEventListener('load',settle);setTimeout(settle,7000);
+  $('#viewer').replaceChildren(f);
   setHint(capOn()?'':'Grey screen? Press New Spot.');
-  coverageCheck(view.token);
 }
 function loadMaps(key){
   if(window.google&&google.maps&&google.maps.StreetViewService)return Promise.resolve();
@@ -1095,7 +1209,7 @@ function loadMaps(key){
   return mapsP;
 }
 function keyViewer(base){
-  $('#viewer').innerHTML='<div class="pano" id="pano"></div>';pano=null;const tok=view.token;
+  $('#viewer').innerHTML='<div class="pano" id="pano"></div>';pano=null;const tok=view.token;veil(true,'Finding a street…');
   setHint('Finding a street…');
   loadMaps(S.settings.key).then(()=>{
     const svc=new google.maps.StreetViewService();let tries=0;
@@ -1104,6 +1218,7 @@ function keyViewer(base){
         if(!view||view.token!==tok)return;
         if(status!=='OK'||!d){if(++tries<15)return go();setHint('No Street View here. Press New Spot.');return}
         const hide=S.settings.mystery;
+        setTimeout(()=>{if(view&&view.token===tok)veil(false)},700);
         pano=new google.maps.StreetViewPanorama($('#pano'),{pano:d.location.pano,pov:{heading:Math.random()*360,pitch:0},addressControl:!hide,showRoadLabels:!hide,motionTracking:false,motionTrackingControl:false,fullscreenControl:false});
         view.loc={...base,lat:d.location.latLng.lat(),lng:d.location.latLng.lng()};
         pano.addListener('position_changed',()=>{const q=pano.getPosition();if(q&&view)view.loc={...view.loc,lat:q.lat(),lng:q.lng()}});
@@ -1145,18 +1260,21 @@ async function grabViewer(maxW){
   return {cv,exact};
 }
 async function coverageCheck(tok,delay=2800){
-  if(!capOn()||useKey())return;
+  if(!capOn()||useKey()){veil(false);return}
   await sleep(delay);
   if(!view||view.token!==tok||!S||(S.phase!=='shoot'&&S.phase!=='intro'))return;
-  if(!$('#intro').hidden||!$('#ed').hidden||$('#s-play').hidden){setTimeout(()=>coverageCheck(tok,0),1500);return}
+  if(!$('#intro').hidden||!$('#ed').hidden||$('#s-play').hidden||!$('#pauseOv').hidden){setTimeout(()=>coverageCheck(tok,0),900);return}
   const g=await grabViewer(64);if(!g||!g.exact||!view||view.token!==tok)return;
   const d=g.cv.getContext('2d').getImageData(0,0,g.cv.width,g.cv.height).data;let s=0,s2=0,n=0;
-  for(let i=0;i<d.length;i+=4){const y=.3*d[i]+.59*d[i+1]+.11*d[i+2];s+=y;s2+=y*y;n++}
+  const W=g.cv.width,Hh=g.cv.height;
+  for(let yy=Math.floor(Hh*.18);yy<Hh*.82;yy++)for(let xx=Math.floor(W*.12);xx<W*.88;xx++){const i=(yy*W+xx)*4,y=.3*d[i]+.59*d[i+1]+.11*d[i+2];s+=y;s2+=y*y;n++}
   const sd=Math.sqrt(Math.max(0,s2/n-(s/n)**2));
-  if(sd<10&&view.tries<8){toast('No Street View there. Moving you...',1600);setupViewer(true,view.tries+1)}
+  const dim=$('#viewer').classList.contains('loading');
+  if(sd<(dim?6:10)&&view.tries<8){setupViewer(true,view.tries+1);return}
+  veil(false);
 }
 
-/* ---------- Hunt screen (fullscreen HUD) ---------- */
+/* ---------- Seek screen (fullscreen HUD) ---------- */
 const CAMI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
 let rollOpen=false;
 function renderShoot(){
@@ -1170,19 +1288,20 @@ function renderShoot(){
   $('#ext').disabled=!m.savesLeft||!!S.paused;
   $('#extTxt').textContent='+'+fmtSave(st.saveSec);
   $('#extLbl').textContent=m.savesLeft>=99?'TIME SAVE':`TIME SAVE · ${m.savesLeft||0} LEFT`;
-  $('#plHud').innerHTML=onPlayers().map(p=>({p,n:p.id===myId?snaps.length:(p.n||0)})).sort((a,b)=>b.n-a.n).map(({p,n})=>`<div class="${p.id===myId?'me':''}"><span>${p.id===myId?'You':esc(p.name)}</span><b>${n}</b>${CAMI}</div>`).join('');
+  const plh=onPlayers().map(p=>({p,n:p.id===myId?snaps.length:(p.n||0)})).sort((a,b)=>b.n-a.n).map(({p,n})=>`<div class="${p.id===myId?'me':''}"><span>${p.id===myId?'You':esc(p.name)}</span><b>${n}</b>${CAMI}</div>`).join('');if($('#plHud').dataset.k!==plh){$('#plHud').dataset.k=plh;$('#plHud').innerHTML=plh}
   $('#hostM').hidden=!isHost||intro;if(isHost)renderHostMenu();
   renderRollTile();
 }
 function renderHostMenu(){
   const others=S.players.filter(p=>p.on&&p.id!==myId),k=JSON.stringify([S.paused,others.map(p=>p.id+p.name)]);
   if($('#hostMenu').dataset.k===k)return;$('#hostMenu').dataset.k=k;
-  $('#hostMenu').innerHTML=`<div class="lbl">Host options</div><button data-h="endShoot">End hunt now</button><button data-h="${S.paused?'resume':'pause'}">${S.paused?'Resume hunt':'Pause hunt'}</button>`+
+  $('#hostMenu').innerHTML=`<div class="lbl">Host options</div><button data-h="endShoot">End seek now</button><button data-h="${S.paused?'resume':'pause'}">${S.paused?'Resume':'Pause game'}</button>`+
     (others.length?'<div class="lbl">Kick player</div>'+others.map(p=>`<button class="warn" data-h="kick" data-id="${esc(p.id)}">${esc(p.name)}</button>`).join(''):'');
 }
 $('#hostMenu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;hostAction(b.dataset.h,b.dataset.id);$('#hostM').classList.remove('open')});
 $('#hostBtn').addEventListener('click',()=>$('#hostM').classList.toggle('open'));
 $('#resume').addEventListener('click',()=>hostAction('resume'));
+$('#honk').addEventListener('click',()=>send({t:'honk'}));
 function renderRollTile(){
   const t=$('#rollTile'),n=snaps.length,last=snaps[n-1];
   t.classList.toggle('has',!!n);
@@ -1505,7 +1624,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#lb').hidden=true
 setInterval(()=>{
   const ms=deadline==null?null:Math.max(0,deadline-performance.now());
   const ph=S&&S.phase,timed=['shoot','vote','pitch','pvote','cvote','pick'].includes(ph)&&ms!=null,big=ph==='shoot'||ph==='vote';
-  for(const id of ['#pTimer','#vTimer','#eTimer','#kTimer','#qTimer','#kpTimer']){const t=$(id);t.textContent=ph==='intro'?'Ready':S&&S.paused&&ph==='shoot'?'Paused':fmt(timed?ms:null);t.classList.toggle('warn',timed&&ms<=30000&&ms>10000&&big);t.classList.toggle('low',timed&&ms<=10000)}
+  for(const id of ['#pTimer','#vTimer','#eTimer','#qTimer','#kpTimer']){const t=$(id);t.textContent=ph==='intro'?'Ready':S&&S.paused&&ph==='shoot'?'Paused':fmt(timed?ms:null);t.classList.toggle('warn',timed&&ms<=30000&&ms>10000&&big);t.classList.toggle('low',timed&&ms<=10000)}
   if(!timed){$('#urgent').hidden=true;$('#big').hidden=true;return}
   const sec=Math.ceil(ms/1000);
   if(ph==='shoot'){
@@ -1520,12 +1639,12 @@ setInterval(()=>{
     if(sec<=5){const b=$('#big');b.textContent=sec;b.hidden=false;b.style.animation='none';void b.offsetWidth;b.style.animation=''}}
   if(ms<=0&&!cue.up){cue.up=1;$('#big').hidden=true;$('#urgent').hidden=true;sfx.buzz();slam('<div class="h">TIME\'S UP!</div>','go',1300)}
   if(sec>5)$('#big').hidden=true;
-},100);
+},200);
 
 /* ---------- Misc & home ---------- */
 $('#start').addEventListener('click',()=>hostAction('start'));
 const leave=()=>{try{peer&&peer.destroy()}catch(e){}try{capStream&&capStream.getTracks().forEach(t=>t.stop())}catch(e){}history.replaceState(null,'',location.pathname);location.reload()};
-$('#leave').addEventListener('click',leave);$('#coverB').addEventListener('click',leave);
+$('#coverB').addEventListener('click',leave);
 window.addEventListener('beforeunload',e=>{if(isHost&&H&&H.players.size>1){e.preventDefault();e.returnValue=''}});
 const nm=$('#nm'),codeIn=$('#code');nm.value=ls.get('ss-name')||'';
 const hashCode=location.hash.replace('#','');
