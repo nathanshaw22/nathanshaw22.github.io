@@ -56,7 +56,7 @@ label.ck{display:flex;gap:10px;align-items:center;padding:4px 0;cursor:pointer;f
 .logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:22px;letter-spacing:-.02em;white-space:nowrap}
 .logo svg{width:34px;height:34px;flex:none}
 </style>
-<div id="corner"><span class="chip" id="hCode" hidden></span><button class="ib" data-gear title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button class="leavebtn" data-leave id="cLeave" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>Leave</button></div>
+<div id="corner"><span class="chip" id="hCode" hidden></span><button id="ext" hidden title="Adds time for everyone"><span id="extTxt">+30s</span><small id="extLbl">TIME SAVE</small></button><button class="ib" id="fsBtn" title="Fullscreen (also hides Chrome's sharing bar)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button><button class="ib" data-gear title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button class="leavebtn" data-leave id="cLeave" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>Leave</button></div>
 
 <style>
 #s-home{min-height:100vh;display:grid;align-content:center;padding:28px 0}
@@ -233,6 +233,7 @@ details.key{margin-top:10px;font-size:14px}details.key summary{cursor:pointer;fo
 <style>
 .stage2{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:70px 20px 40px;text-align:center}
 .vhead{display:grid;justify-items:center;gap:8px}
+.vhead.swap h1,.vhead.swap small{animation:pop .45s both}
 .vhead small{font-size:13px;font-weight:900;letter-spacing:.14em;color:var(--purple2)}
 .vhead h1{font-size:clamp(34px,5vw,58px);font-weight:900;letter-spacing:-.03em}
 .timer{font-variant-numeric:tabular-nums;font-weight:900;font-size:26px;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:4px 16px;min-width:104px;text-align:center;transition:background .3s}
@@ -267,6 +268,7 @@ details.key{margin-top:10px;font-size:14px}details.key summary{cursor:pointer;fo
 #s-play .viewer{position:absolute;inset:0;transition:filter .5s ease,opacity .5s ease}
 #s-play .viewer.loading{filter:blur(16px) brightness(.5) saturate(.6)}
 .viewer iframe,.viewer .pano{position:absolute;inset:0;width:100%;height:100%;border:0}
+.viewer iframe{top:-96px;height:calc(100% + 96px)}
 .ho{position:absolute;z-index:2}
 .glass{background:rgba(14,10,38,.86);border:1px solid rgba(255,255,255,.12);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.35);color:#fff}
 #veil{left:50%;top:50%;transform:translate(-50%,-50%);display:flex;gap:12px;align-items:center;padding:12px 20px;font-weight:700;transition:opacity .4s}
@@ -302,7 +304,8 @@ details.key{margin-top:10px;font-size:14px}details.key summary{cursor:pointer;fo
 .brc>button{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);color:#fff;min-height:52px;display:flex;gap:8px;align-items:center;font-size:17px}
 .brc>button svg{width:19px;height:19px}
 #snap{background:var(--grad);border:0;padding:10px 26px;font-size:19px;box-shadow:0 6px 24px rgba(255,79,139,.45)}
-#ext{display:grid;justify-items:center;align-content:center;line-height:1.05;gap:2px;padding:4px 14px;font-size:17px;border-color:rgba(196,165,255,.4)}
+#ext{display:grid;justify-items:center;align-content:center;line-height:1.05;gap:2px;padding:3px 14px;min-height:42px;font-size:17px;background:var(--grad);color:#fff;border:0;box-shadow:0 4px 16px rgba(255,79,139,.35)}
+#ext:disabled{background:rgba(255,255,255,.1);box-shadow:none;opacity:.6}
 #ext small{font-size:10px;font-weight:700;opacity:.75;letter-spacing:.06em}
 .hostm{position:relative}
 .menu{position:absolute;bottom:100%;right:0;padding-bottom:10px;display:none;min-width:220px}
@@ -332,7 +335,6 @@ details.key{margin-top:10px;font-size:14px}details.key summary{cursor:pointer;fo
   <button class="ho rolltile" id="rollTile" title="Your shots"></button>
   <div class="ho glass rollpop" id="rollPop" hidden></div>
   <div class="ho glass brc">
-    <button id="ext" title="Adds time for everyone"><span id="extTxt">+0:30</span><small id="extLbl">TIME SAVE</small></button>
     <button id="reroll" title="Jump to another random street (N)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>New Spot</button>
     <button id="snap" title="Capture (Space)">Capture <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
     <div class="hostm" id="hostM" hidden><button class="ib" id="hostBtn" title="Host options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7l5 5 5-8 5 8 5-5-2 12H4z"/></svg></button><div class="menu"><div class="glass" id="hostMenu"></div></div></div>
@@ -742,6 +744,7 @@ const PRESETS={
 const PKEYS=['rounds','shoot','photos','saves','saveSec','pick','vote'];
 const cityLabel=c=>c.n+(c.c?', '+c.c:'');
 const CITY_BY=Object.fromEntries(ALLC.map(c=>[cityLabel(c).toLowerCase(),c]));
+function findCity(t,map){const q=String(t||'').toLowerCase().trim();if(!q)return null;if(CITY_BY[q])return CITY_BY[q];const pref=map==='usa'?USA.concat(WORLD):WORLD.concat(USA),nm=q.split(',')[0].trim();return pref.find(c=>c.n.toLowerCase()===nm)||pref.find(c=>c.n.toLowerCase().startsWith(nm))||null}
 
 /* ---------- Utilities ---------- */
 const ss={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}};
@@ -777,6 +780,8 @@ const sfx={ctx:null,master:null,vol:.7,muted:ls.get('ss-mute')==='1',
   shutter(){this.noise(.06,.5,0,3000);this.noise(.05,.35,.08,2200)},
   whoosh(){this.noise(.45,.25,0,300,3000)},
   alert(){this.tone(880,.12,'square',.09);this.tone(880,.12,'square',.09,.18)},
+  min1(){this.tone(784,.35,'sine',.22);this.tone(523,.6,'sine',.22,.32)},
+  sec30(){for(let i=0;i<3;i++)this.tone(1175,.09,'square',.12,i*.12);this.tone(1568,.22,'square',.12,.38)},
   pop(){this.tone(420,.12,'sine',.2,0,900)},
   extend(){this.tone(520,.15,'triangle',.18);this.tone(780,.25,'triangle',.18,.12)},
   drum(){for(let i=0;i<14;i++)this.noise(.05,.15+i*.012,i*.06,180)},
@@ -972,7 +977,7 @@ function hostHandle(pid,m,conn){
     const who=H.players.get(pid),list=m.k==='c'?H.sug.c:H.sug.p;if(list.length>=40)return err('Suggestion list is full.');
     if(m.k!=='c'&&!H.settings.pp)return err('Prompt suggestions are off.');
     let t=clean(m.text,80);if(!t)return;
-    if(m.k==='c'){const c=CITY_BY[t.toLowerCase()];if(!c)return err('Pick a city from the list.');t=cityLabel(c)}
+    if(m.k==='c'){const c=findCity(t,H.settings.map);if(!c)return err('That city isn\'t on the list.');t=cityLabel(c)}
     if(list.some(x=>x.t.toLowerCase()===t.toLowerCase()))return err('Already suggested.');
     list.push({t,by:pid,name:who.name});push();
   }else if(m.t==='unsug'&&H.phase==='lobby'){
@@ -1055,7 +1060,7 @@ function onPhase(ph,prev){
   if(ph==='pick'&&ed&&!$('#ed').hidden)edSubmit(true);
   if(ph!=='shoot'&&ph!=='intro'&&ph!=='pick')closeEditor();
   if(ph==='lobby'){for(const k in G)delete G[k];for(const k in mine)delete mine[k];for(const k in X)delete X[k];albumKey='';vgalKey='';revealKey='';finalKey=''}
-  if(ph==='pvote'||ph==='cvote'){const first=!['pvote','cvote'].includes(prev);slam(first?`<div class="k">ROUND</div><div class="h">${S.round} / ${S.total}</div>`:`<div class="k">${ph==='cvote'?'PICK THE CITY':'PICK THE PROMPT'}</div><div class="h">Vote!</div>`,'',first?1300:1000);sfx.whoosh()}
+  if(ph==='pvote'||ph==='cvote'){const v=$('#s-pvote .vhead');v.classList.remove('swap');void v.offsetWidth;v.classList.add('swap');sfx.whoosh()}
   if(ph==='intro'){resetShoot();playIntro(S.remain)}
   if(ph==='shoot'){if(prev==='intro'){slam('<div class="h">GO!</div>','go',800);sfx.go()}}
   if(ph==='pick'){startPick();if(prev==='shoot'){slam('<div class="k">TIME\'S UP</div><div class="h">Pick your best</div>','',1100);sfx.whoosh()}}
@@ -1078,7 +1083,7 @@ const onPlayers=()=>S.players.filter(p=>p.on);
 function render(){
   if(!S)return;
   const ph=S.phase;
-  $('#corner').hidden=ph==='lobby';$('#hCode').hidden=false;$('#hCode').textContent='ROOM '+S.code;$('#cLeave').hidden=false;
+  $('#corner').hidden=ph==='lobby';if(ph!=='shoot')$('#ext').hidden=true;$('#hCode').hidden=false;$('#hCode').textContent='ROOM '+S.code;$('#cLeave').hidden=false;
   ({lobby:renderLobby,pvote:renderPVote,cvote:renderPVote,intro:renderShoot,shoot:renderShoot,pick:renderPick,vote:renderVote,reveal:renderReveal,final:renderFinal}[ph]||(()=>{}))();
   $('#pauseOv').hidden=!(S.paused&&ph==='shoot');$('#resume').hidden=!isHost;$('#pauseTxt').textContent=isHost?'Everyone is waiting on you.':'The host paused the game.';$('#honk').hidden=isHost;
   const id='s-'+SCREEN[ph];
@@ -1140,7 +1145,9 @@ function renderSug(){
   const row=(x,k,i)=>`<div>${esc(x.t)}<i>${esc(x.by===myId?'you':x.name)}</i>${x.by===myId||isHost?`<button data-us="${k}" data-i="${i}" title="Remove">✕</button>`:''}</div>`;
   $('#sugList').innerHTML=(tot?'':'<p class="mute">No suggestions yet.</p>')+(sg.p.length?`<div class="sgroup"><h4>PROMPTS</h4>${sg.p.map((x,i)=>row(x,'p',i)).join('')}</div>`:'')+(sg.c.length?`<div class="sgroup" style="margin-top:10px"><h4>CITIES</h4>${sg.c.map((x,i)=>row(x,'c',i)).join('')}</div>`:'');
 }
-function addSug(k){const el=$(k==='p'?'#sugP':'#sugC'),t=clean(el.value,80);if(!t)return;send({t:'sug',k,text:t});el.value='';sfx.pop();plusOne(el.nextElementSibling)}
+function addSug(k){const el=$(k==='p'?'#sugP':'#sugC');let t=clean(el.value,80);if(!t)return;
+  if(k==='c'){const c=findCity(t,S&&S.settings.map);if(!c){toast('That city isn\'t on the list. Pick one from the dropdown.');return}t=cityLabel(c)}
+  send({t:'sug',k,text:t});el.value='';sfx.pop();plusOne(el.nextElementSibling)}
 function plusOne(btn){const r=btn.getBoundingClientRect(),d=document.createElement('span');d.className='plus1';d.textContent='+1';d.style.left=(r.left+r.width/2)+'px';d.style.top=(r.top-4)+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),950)}
 $('#sugView').addEventListener('click',()=>{$('#sugModal').hidden=false});
 $('#sugClose').addEventListener('click',()=>{$('#sugModal').hidden=true});
@@ -1200,7 +1207,7 @@ function setupViewer(reroll,tries=0){
   let done=false;const settle=()=>{if(done||!view||view.token!==tok)return;done=true;if(capOn())coverageCheck(tok,1400);else setTimeout(()=>{if(view&&view.token===tok)veil(false)},1100)};
   f.addEventListener('load',settle);setTimeout(settle,7000);
   $('#viewer').replaceChildren(f);
-  setHint(capOn()?'':'Grey screen? Press New Spot.');
+  setHint('');
 }
 function loadMaps(key){
   if(window.google&&google.maps&&google.maps.StreetViewService)return Promise.resolve();
@@ -1242,7 +1249,7 @@ async function ensureCapture(){
     capVideo=document.createElement('video');capVideo.muted=true;capVideo.playsInline=true;capVideo.style.cssText='position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:0;top:0';
     document.body.appendChild(capVideo);capVideo.srcObject=capStream;await capVideo.play();
     tr.addEventListener('ended',()=>{capStream=null;capUI()});
-    capUI();await sleep(500);
+    capUI();if(!document.fullscreenElement)setTimeout(()=>toast('Tip: press the fullscreen button (top right) to hide the sharing bar.',4500),900);await sleep(500);
     if(view&&!useKey())coverageCheck(view.token,0);
     return true;
   }catch(e){capStream=null;capUI();return false}
@@ -1301,6 +1308,7 @@ function renderHostMenu(){
 $('#hostMenu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;hostAction(b.dataset.h,b.dataset.id);$('#hostM').classList.remove('open')});
 $('#hostBtn').addEventListener('click',()=>$('#hostM').classList.toggle('open'));
 $('#resume').addEventListener('click',()=>hostAction('resume'));
+$('#fsBtn').addEventListener('click',()=>{try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>toast('Fullscreen was blocked. Try F11.'))}catch(e){toast('Press F11 for fullscreen.')}});
 $('#honk').addEventListener('click',()=>send({t:'honk'}));
 function renderRollTile(){
   const t=$('#rollTile'),n=snaps.length,last=snaps[n-1];
@@ -1628,8 +1636,8 @@ setInterval(()=>{
   if(!timed){$('#urgent').hidden=true;$('#big').hidden=true;return}
   const sec=Math.ceil(ms/1000);
   if(ph==='shoot'){
-    if(sec<=60&&sec>55&&!cue[60]&&phaseStartRemain>70000){cue[60]=1;sfx.alert();toast('1 minute left!')}
-    if(sec<=30&&sec>25&&!cue[30]&&phaseStartRemain>35000){cue[30]=1;sfx.alert();toast('30 seconds!')}
+    if(sec<=60&&sec>55&&!cue[60]&&phaseStartRemain>70000){cue[60]=1;sfx.min1();toast('1 minute left!')}
+    if(sec<=30&&sec>25&&!cue[30]&&phaseStartRemain>35000){cue[30]=1;sfx.sec30();toast('30 seconds!')}
     if(sec<=1&&ms>0&&!cue.auto&&ed&&!$('#ed').hidden){cue.auto=1;edSubmit(true)}
   }
   if(ph==='pick'&&sec<=1&&!locked&&!cue.pauto){cue.pauto=1;if(ed&&!$('#ed').hidden)edSubmit(true);lockIn(true)}
