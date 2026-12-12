@@ -37,6 +37,7 @@ label.ck{display:flex;gap:10px;align-items:center;padding:4px 0;cursor:pointer;f
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
 @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 @keyframes spin{to{transform:rotate(360deg)}}
+.nofs #fsBtn{display:none}
 @keyframes rise{0%{transform:translate(-50%,0) scale(.8);opacity:0}20%{opacity:1;transform:translate(-50%,-12px) scale(1.15)}100%{transform:translate(-50%,-56px) scale(1);opacity:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .calm *{animation-duration:0s!important}
@@ -327,6 +328,7 @@ details.key{margin-top:10px;font-size:14px}details.key summary{cursor:pointer;fo
 .pauseov h2{font-size:34px}
 .pauseov .card.honked{animation:shake .12s 5}
 @media(max-width:900px){.topc{max-width:calc(100vw - 24px);top:68px}#plHud{max-height:26vh;min-width:0}.rolltile{width:120px;height:84px}.rollpop{bottom:118px}.brc{flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 160px)}.brc>button{min-height:44px;font-size:15px}#snap{padding:8px 16px}}
+@media(max-width:640px){#corner{top:8px;right:8px;gap:5px;padding:4px;border-radius:12px}#corner .ib{width:36px;height:36px}#corner .chip{font-size:12px;padding:5px 8px}#corner .leavebtn{padding:6px 10px;font-size:14px}#plHud{display:none}.topc{top:62px}.ppill{padding:7px 14px;font-size:15px}#s-play .timer{font-size:20px}.rolltile{left:10px;bottom:10px;width:96px;height:72px;font-size:12px}.rollpop{left:10px;bottom:92px;width:calc(100vw - 20px)}.brc{right:10px;bottom:10px;padding:6px;gap:6px;max-width:calc(100vw - 124px)}.brc>button{font-size:14px;padding:8px 12px}}
 </style>
 <section id="s-play" class="screen" hidden>
   <div class="viewer loading" id="viewer"></div>
@@ -488,7 +490,9 @@ details.key{margin-top:10px;font-size:14px}details.key summary{cursor:pointer;fo
 .cover{position:fixed;inset:0;background:rgba(4,3,18,.82);display:grid;place-items:center;z-index:60;padding:16px}
 .cover .card{max-width:420px;text-align:center;display:grid;gap:14px}
 .intro{position:fixed;inset:0;overflow:hidden;background:radial-gradient(900px 560px at 50% 45%,rgba(139,92,246,.45),transparent 70%),#07051a;color:#fff;display:grid;place-items:center;text-align:center;padding:24px;pointer-events:auto}
-.intro::before{content:"";position:absolute;left:50%;top:50%;width:220vmax;height:220vmax;margin:-110vmax 0 0 -110vmax;background:repeating-conic-gradient(rgba(255,79,139,.09) 0 8deg,transparent 8deg 16deg);animation:spin 26s linear infinite}
+.intro::before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from var(--ang) at 50% 50%,rgba(255,79,139,.09) 0 8deg,transparent 8deg 16deg);animation:rays 26s linear infinite}
+@property --ang{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes rays{to{--ang:360deg}}
 .intro .t{position:relative;animation:slam .35s ease-out both}
 .intro .k{font-size:clamp(14px,2vw,20px);font-weight:800;color:#c4a5ff;letter-spacing:.14em}
 .intro .h{font-size:clamp(44px,9vw,112px);font-weight:900;letter-spacing:-.03em;line-height:1;background:linear-gradient(180deg,#fff,#e9dcff);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -1030,6 +1034,7 @@ function hostAction(a,arg){
   if(a==='pause'&&H.phase==='shoot'&&!H.paused){H.pauseLeft=H.deadline?Math.max(0,H.deadline-Date.now()):0;clearTimeout(H.timer);H.deadline=null;H.paused=true;push();return}
   if(a==='resume'&&H.paused){H.paused=false;if(H.pauseLeft)setTimer(H.pauseLeft,endShoot,GRACE_MS);H.pauseLeft=0;push();return}
   if(a==='kick'&&arg&&arg!==myId&&H.players.has(arg)){const c=conns.get(arg);try{c&&c.send({t:'kicked'})}catch(e){}setTimeout(()=>{try{c&&c.close()}catch(e){}},400);conns.delete(arg);
+    for(const [f,rc] of relayConns)if(rc.pid===arg)relayConns.delete(f);
     for(const k of ['subs','votes','pvotes','extras','shots','pitches'])H[k].delete(arg);for(const k of ['ready','locked','pready'])H[k].delete(arg);H.players.delete(arg);push();checkDone();return}
   if(a==='start'&&H.phase==='lobby')startGame();
   else if(a==='endPitch')endPitch();
@@ -1042,35 +1047,112 @@ function hostAction(a,arg){
   else if(a==='again'&&H.phase==='final'){H.phase='lobby';H.round=0;H.results=null;H.history=[];for(const p of H.players.values())p.score=0;for(const id of [...H.players.keys()])if(!H.players.get(id).on)H.players.delete(id);push()}
 }
 
-/* ---------- Networking (PeerJS: the host's browser is the server) ---------- */
+/* ---------- Networking ----------
+   1) Direct: PeerJS (WebRTC), the host's browser is the server.
+   2) Fallback: a free public MQTT relay over secure WebSockets, used automatically when a direct link
+      can't be made (phones on mobile data, strict Wi-Fi). The host always listens on both. */
+const BROKERS=window.SS_BROKERS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const RELAY_LIB='https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js',CHUNK=96000;
+let relayP=null;
+const relayConns=new Map();
+function loadScript(src){return new Promise((res,rej)=>{const el=document.createElement('script');el.src=src;el.onload=res;el.onerror=rej;document.head.appendChild(el)})}
+function relayConnect(){
+  if(relayP)return relayP;
+  relayP=(async()=>{
+    if(!window.mqtt)await loadScript(RELAY_LIB);
+    for(const url of BROKERS){
+      try{
+        const cl=await new Promise((res,rej)=>{
+          const c=mqtt.connect(url,{clientId:'ss'+rid(12),clean:true,connectTimeout:7000,reconnectPeriod:2000,keepalive:20});
+          const t=setTimeout(()=>{try{c.end(true)}catch(e){}rej(new Error('timeout'))},8000);
+          c.once('connect',()=>{clearTimeout(t);res(c)});c.on('error',()=>{});
+        });
+        const parts={},handlers=[],subs=new Set();
+        const Rl={handlers,
+          on(fn){handlers.push(fn)},
+          sub(t){if(!subs.has(t)){subs.add(t);cl.subscribe(t)}},
+          pub(t,obj){const str=JSON.stringify(obj);if(str.length<=CHUNK){cl.publish(t,str);return}
+            const id=rid(8),n=Math.ceil(str.length/CHUNK);for(let i=0;i<n;i++)cl.publish(t,JSON.stringify({_c:id,i,n,d:str.slice(i*CHUNK,(i+1)*CHUNK)}))}};
+        cl.on('connect',()=>{for(const t of subs)cl.subscribe(t)});
+        cl.on('message',(topic,buf)=>{let o;try{o=JSON.parse(buf.toString())}catch(e){return}
+          if(o&&o._c){if(!(o.n>0&&o.n<400))return;const pt=parts[o._c]||(parts[o._c]={n:o.n,got:0,d:[]});if(pt.d[o.i]==null){pt.d[o.i]=o.d;pt.got++}
+            if(pt.got<pt.n)return;delete parts[o._c];try{o=JSON.parse(pt.d.join(''))}catch(e){return}}
+          for(const fn of handlers)fn(topic,o)});
+        return Rl;
+      }catch(e){}
+    }
+    throw new Error('relay');
+  })();
+  relayP.catch(()=>{relayP=null});
+  return relayP;
+}
+const relayBase=code=>'streetsnap/v3/'+code;
+function onConnClose(c){if(c.pid&&conns.get(c.pid)===c){conns.delete(c.pid);const p=H.players.get(c.pid);if(p)p.on=false;push();checkDone()}}
+let reaper=null;
+function hostRelay(){
+  return relayConnect().then(Rl=>{
+    const code=H.code,inbox=relayBase(code)+'/h';Rl.sub(inbox);
+    if(!hostRelay.bound){hostRelay.bound=true;Rl.on((topic,env)=>{
+      if(!H||topic!==relayBase(H.code)+'/h'||!env||typeof env.f!=='string'||env.f.length>20)return;
+      const f=env.f,m=env.m;let rc=relayConns.get(f);
+      if(m&&m.t==='ping'){if(rc){rc.last=Date.now();rc.send({t:'pong'})}return}
+      if(m&&m.t==='join'){if(m.id!==f)return;
+        if(!rc){rc={pid:null,open:true,relay:true,last:Date.now(),send(x){Rl.pub(relayBase(H.code)+'/c/'+f,x)},close(){this.open=false;relayConns.delete(f)}};relayConns.set(f,rc)}
+        rc.last=Date.now();hostHandle(null,m,rc);return}
+      if(!rc)return;rc.last=Date.now();hostHandle(rc.pid,m,rc);
+    })}
+    if(!reaper)reaper=setInterval(()=>{const now=Date.now();for(const [f,rc] of relayConns)if(now-rc.last>18000){relayConns.delete(f);rc.open=false;onConnClose(rc)}},5000);
+  });
+}
 function startHost(){
   isHost=true;const code=roomCode();H=newHost(code);
   cover('Creating room…','');
+  let ready=false;const go=()=>{if(ready)return;ready=true;uncover();H.players.set(myId,{id:myId,name:myName,score:0,on:true});history.replaceState(null,'','#'+code);push()};
+  hostRelay().catch(()=>{});
   peer=new Peer(PREFIX+code,{debug:1});
-  peer.on('open',()=>{uncover();H.players.set(myId,{id:myId,name:myName,score:0,on:true});history.replaceState(null,'','#'+code);push()});
+  peer.on('open',go);
   peer.on('connection',c=>{
     c.on('data',m=>hostHandle(m&&m.t==='join'?null:c.pid,m,c));
-    c.on('close',()=>{if(c.pid&&conns.get(c.pid)===c){conns.delete(c.pid);const p=H.players.get(c.pid);if(p)p.on=false;push();checkDone()}});
+    c.on('close',()=>onConnClose(c));
   });
   peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
   peer.on('error',e=>{
     if(e.type==='unavailable-id'&&H.phase==='lobby'&&!conns.size){peer.destroy();startHost();return}
     if(e.type==='peer-unavailable')return;
-    if(H.players.size<=1)cover('Couldn\'t create a room','Check your connection and try again.',true);else toast('Connection hiccup: '+(e.type||'error'));
+    if(!ready){relayConnect().then(go).catch(()=>cover('Couldn\'t create a room','Check your connection and try again.',true));return}
+    if(H.players.size>1)toast('Connection hiccup: '+(e.type||'error'));
   });
 }
 function startClient(code){
   isHost=false;cover('Joining '+code+'…','');
-  peer=new Peer({debug:1});
-  const fail=setTimeout(()=>{if(!S)cover('Couldn\'t join','No game at '+code+'. Check the code.',true)},15000);
+  let relayTried=false,gaveUp=false;
+  const giveUp=(t,msg)=>{if(!S&&!gaveUp){gaveUp=true;cover(t,msg,true)}};
+  const viaRelay=async why=>{
+    if(relayTried||S)return;relayTried=true;try{peer&&peer.destroy()}catch(e){}
+    cover('Joining '+code+'…','Trying another route…');
+    try{
+      const Rl=await relayConnect(),base=relayBase(code),me=base+'/c/'+myId;Rl.sub(me);
+      let last=Date.now();
+      Rl.on((topic,m)=>{if(topic!==me)return;last=Date.now();if(!m||m.t==='pong')return;if(m.t==='state')uncover();onMsg(m)});
+      hostConn={open:true,relay:true,send(x){Rl.pub(base+'/h',{f:myId,m:x})}};
+      hostConn.send({t:'join',id:myId,name:myName});
+      const pi=setInterval(()=>{if(kicked){clearInterval(pi);return}hostConn.send({t:'ping'});
+        if(S&&Date.now()-last>25000){clearInterval(pi);cover('Game ended','Lost contact with the host.',true)}},5000);
+      setTimeout(()=>{if(!S)giveUp(why==='notfound'?'Room not found':'Couldn\'t join',why==='notfound'?'No game at '+code+'.':'Couldn\'t reach the game. Check the code and your connection.')},10000);
+    }catch(e){giveUp(why==='notfound'?'Room not found':'Couldn\'t connect',why==='notfound'?'No game at '+code+'.':'Check your connection and try again.')}
+  };
+  const slow=setTimeout(()=>viaRelay('slow'),8000);
+  try{peer=new Peer({debug:1})}catch(e){viaRelay('nopeer');return}
   peer.on('open',()=>{
     const c=peer.connect(PREFIX+code,{reliable:true});hostConn=c;
-    c.on('open',()=>c.send({t:'join',id:myId,name:myName}));
-    c.on('data',m=>{if(m&&m.t==='state'){clearTimeout(fail);uncover()}onMsg(m)});
-    c.on('close',()=>{if(!kicked)cover('Game ended','The host left.',true)});
+    c.on('open',()=>{clearTimeout(slow);c.send({t:'join',id:myId,name:myName})});
+    c.on('data',m=>{if(m&&m.t==='state')uncover();onMsg(m)});
+    c.on('close',()=>{if(!kicked&&hostConn===c&&S)cover('Game ended','The host left.',true)});
+    c.on('error',()=>{if(!S)viaRelay('ice')});
+    c.on('iceStateChanged',st=>{if(!c.open&&(st==='failed'||st==='closed'))viaRelay('ice')});
   });
-  peer.on('error',e=>{if(e.type==='peer-unavailable'){clearTimeout(fail);cover('Room not found','No game at '+code+'.',true)}else if(!S){cover('Couldn\'t connect','Try another network.',true)}});
-  peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
+  peer.on('error',e=>{clearTimeout(slow);viaRelay(e.type==='peer-unavailable'?'notfound':'error')});
+  peer.on('disconnected',()=>{if(!relayTried)try{peer.reconnect()}catch(e){}});
 }
 function send(m){if(isHost)hostHandle(myId,m);else if(hostConn&&hostConn.open)hostConn.send(m);else toast('Not connected to the host')}
 function onMsg(m){
@@ -1222,22 +1304,34 @@ function wikiTitle(c){
 const PHOTO={};
 /* One request for all cards. The Action API resolves redirects server-side (e.g. "Chicago, Illinois" -> "Chicago")
    and allows cross-site use with origin=*. Results are cached per title. */
+/* City photos: prefer the city's Wikidata image (P18, usually a skyline or landmark), then the Wikipedia lead image.
+   Each city resolves to a list of URLs to try in order. */
+const fp=(f,w)=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(f.replace(/ /g,'_'))+'?width='+w;
+const badImg=f=>/\.(svg|tiff?|pdf|webm|ogv|gif)$/i.test(f)||/(map|flag|coat[ _]of[ _]arms|seal|logo|locator|location)/i.test(f);
 async function cityPhotos(titles){
   const out={},need=[];
-  for(const t of titles){if(t in PHOTO){out[t]=PHOTO[t];continue}const hit=ls.get('ss-ph4:'+t);if(hit){out[t]=PHOTO[t]=hit==='-'?null:hit}else need.push(t)}
+  for(const t of titles){if(t in PHOTO){out[t]=PHOTO[t];continue}const hit=ls.get('ss-ph5:'+t);if(hit){try{out[t]=PHOTO[t]=JSON.parse(hit)}catch(e){need.push(t)}}else need.push(t)}
   if(!need.length)return out;
   try{
-    const r=await fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=pageimages&piprop=original&titles='+encodeURIComponent(need.join('|')));
+    const r=await fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=pageimages|pageprops&ppprop=wikibase_item&piprop=original&titles='+encodeURIComponent(need.join('|')));
     if(!r.ok)return out;
     const j=await r.json(),q=j.query||{},hop={};
     for(const x of (q.normalized||[]).concat(q.redirects||[]))hop[x.from]=x.to;
     const byTitle={};for(const pg of q.pages||[])byTitle[pg.title]=pg;
-    for(const t of need){
+    await Promise.all(need.map(async t=>{
       let cur=t,guard=0;while(hop[cur]&&guard++<5)cur=hop[cur];
-      const pg=byTitle[cur],o=pg&&!pg.missing&&pg.original;let u=o&&o.source?o.source+'|'+(o.width||0):null;
-      if(u&&(/\.(svg|tiff?|pdf|webm|ogv)\|/i.test(u)||!/^https:\/\/upload\.wikimedia\.org\//.test(u)))u=null;
-      out[t]=PHOTO[t]=u;ls.set('ss-ph4:'+t,u||'-');
-    }
+      const pg=byTitle[cur]&&!byTitle[cur].missing?byTitle[cur]:null,list=[];
+      const qid=pg&&pg.pageprops&&pg.pageprops.wikibase_item;
+      if(qid&&/^Q\d+$/.test(qid)){
+        try{const w=await (await fetch('https://www.wikidata.org/w/api.php?action=wbgetclaims&format=json&origin=*&property=P18&entity='+qid)).json();
+          const cl=((w.claims||{}).P18||[]).slice().sort((a,b)=>(b.rank==='preferred')-(a.rank==='preferred'));
+          for(const c of cl){const f=c.mainsnak&&c.mainsnak.datavalue&&c.mainsnak.datavalue.value;if(typeof f==='string'&&!badImg(f)){list.push(fp(f,960),fp(f,1280),fp(f,500));break}}
+        }catch(e){}
+      }
+      const o=pg&&pg.original;
+      if(o&&o.source&&/^https:\/\/upload\.wikimedia\.org\//.test(o.source)&&!badImg(o.source.split('/').pop()))list.push(...photoCands(o.source+'|'+(o.width||0)));
+      out[t]=PHOTO[t]=list.length?list:null;if(list.length)ls.set('ss-ph5:'+t,JSON.stringify(list));
+    }));
   }catch(e){}
   return out;
 }
@@ -1253,7 +1347,7 @@ function loadCityPhotos(){
   const cards=$$('#ballot .pcard.city').filter(el=>el.dataset.wt);if(!cards.length)return;
   cityPhotos(cards.map(el=>el.dataset.wt)).then(map=>{
     for(const el of cards){const v=map[el.dataset.wt];if(!v)continue;
-      const tries=photoCands(v);let u='';const im=new Image();
+      const tries=v.slice();let u='';const im=new Image();
       im.onerror=()=>{if(tries.length){u=tries.shift();im.src=u}};
       im.onload=()=>{const ph=el.querySelector('.ph');if(!ph||!el.isConnected)return;
         ph.style.backgroundImage=`linear-gradient(rgba(7,5,26,.05) 25%,rgba(7,5,26,.85)),linear-gradient(135deg,rgba(255,106,61,.28),rgba(139,92,246,.38)),url("${u.replace(/"/g,'%22')}")`;
@@ -1439,13 +1533,16 @@ $('#rollPop').addEventListener('click',e=>{
 const sendCount=()=>{if(S&&S.phase==='shoot')send({t:'count',n:snaps.length})};
 async function doSnap(){
   if(!S||S.phase!=='shoot'||S.paused)return;
-  if(!canCapture()){$('#file').click();return}
+  if(!canCapture()){if(!phoneTip&&/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)){phoneTip=true;toast('Screenshot your screen first, then tap Add screenshot and pick it. You can crop it next.');return}$('#file').click();return}
   if(!capOn()){const ok=await ensureCapture();if(!ok){toast('Capture needs tab sharing. Try again and choose Share.');return}}
   const g=await grabViewer(0);if(!g)return;
   shutter();sfx.shutter();
   g.cv.toBlob(b=>openEditor(URL.createObjectURL(b),null,true),'image/png');
 }
 $('#snap').addEventListener('click',doSnap);
+if(!document.fullscreenEnabled)document.body.classList.add('nofs');
+if(!canCapture()){const b=$('#snap');b.firstChild.textContent='Add screenshot ';b.title='Add a screenshot from your photos';}
+let phoneTip=false;
 $('#reroll').addEventListener('click',()=>{if(S.paused)return;sfx.whoosh();setupViewer(true)});
 $('#ext').addEventListener('click',()=>{send({t:'extend'});$('#ext').disabled=true});
 function takeFile(f){
