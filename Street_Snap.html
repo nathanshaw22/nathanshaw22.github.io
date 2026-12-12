@@ -1224,30 +1224,41 @@ const PHOTO={};
    and allows cross-site use with origin=*. Results are cached per title. */
 async function cityPhotos(titles){
   const out={},need=[];
-  for(const t of titles){if(t in PHOTO){out[t]=PHOTO[t];continue}const hit=ls.get('ss-ph3:'+t);if(hit){out[t]=PHOTO[t]=hit==='-'?null:hit}else need.push(t)}
+  for(const t of titles){if(t in PHOTO){out[t]=PHOTO[t];continue}const hit=ls.get('ss-ph4:'+t);if(hit){out[t]=PHOTO[t]=hit==='-'?null:hit}else need.push(t)}
   if(!need.length)return out;
   try{
-    const r=await fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=900&titles='+encodeURIComponent(need.join('|')));
+    const r=await fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=pageimages&piprop=original&titles='+encodeURIComponent(need.join('|')));
     if(!r.ok)return out;
     const j=await r.json(),q=j.query||{},hop={};
     for(const x of (q.normalized||[]).concat(q.redirects||[]))hop[x.from]=x.to;
     const byTitle={};for(const pg of q.pages||[])byTitle[pg.title]=pg;
     for(const t of need){
       let cur=t,guard=0;while(hop[cur]&&guard++<5)cur=hop[cur];
-      const pg=byTitle[cur];let u=pg&&!pg.missing&&pg.thumbnail&&pg.thumbnail.source||null;
-      if(u&&(/\.svg/i.test(u)||!/^https:\/\/upload\.wikimedia\.org\//.test(u)))u=null;
-      out[t]=PHOTO[t]=u;ls.set('ss-ph3:'+t,u||'-');
+      const pg=byTitle[cur],o=pg&&!pg.missing&&pg.original;let u=o&&o.source?o.source+'|'+(o.width||0):null;
+      if(u&&(/\.(svg|tiff?|pdf|webm|ogv)\|/i.test(u)||!/^https:\/\/upload\.wikimedia\.org\//.test(u)))u=null;
+      out[t]=PHOTO[t]=u;ls.set('ss-ph4:'+t,u||'-');
     }
   }catch(e){}
+  return out;
+}
+/* Wikimedia only serves resized copies at standard widths, so build those URLs ourselves and fall back step by step */
+function photoCands(v){
+  const [src,w0]=String(v).split('|'),w=+w0||0,out=[];
+  const m=src.match(/^(https:\/\/upload\.wikimedia\.org\/wikipedia\/[^/]+)\/([0-9a-f]\/[0-9a-f]{2}\/)([^/]+)$/);
+  if(m)for(const px of [960,1280,500,330])if(!w||w>px)out.push(`${m[1]}/thumb/${m[2]}${m[3]}/${px}px-${m[3]}`);
+  if(!w||w<=3000)out.push(src);
   return out;
 }
 function loadCityPhotos(){
   const cards=$$('#ballot .pcard.city').filter(el=>el.dataset.wt);if(!cards.length)return;
   cityPhotos(cards.map(el=>el.dataset.wt)).then(map=>{
-    for(const el of cards){const u=map[el.dataset.wt];if(!u)continue;const im=new Image();
+    for(const el of cards){const v=map[el.dataset.wt];if(!v)continue;
+      const tries=photoCands(v);let u='';const im=new Image();
+      im.onerror=()=>{if(tries.length){u=tries.shift();im.src=u}};
       im.onload=()=>{const ph=el.querySelector('.ph');if(!ph||!el.isConnected)return;
         ph.style.backgroundImage=`linear-gradient(rgba(7,5,26,.05) 25%,rgba(7,5,26,.85)),linear-gradient(135deg,rgba(255,106,61,.28),rgba(139,92,246,.38)),url("${u.replace(/"/g,'%22')}")`;
-        ph.classList.add('on');$('#photoCredit').hidden=false};im.src=u}
+        ph.classList.add('on');$('#photoCredit').hidden=false};
+      u=tries.shift();if(u)im.src=u}
   });
 }
 function skyArt(name){
