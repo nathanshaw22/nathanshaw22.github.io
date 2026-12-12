@@ -176,7 +176,7 @@ details.key{margin-top:10px;font-size:14px}details.key summary{cursor:pointer;fo
         <ul class="plist" id="plist"></ul>
         <div class="sug">
           <div class="row" id="sugPRow"><input id="sugP" maxlength="80" placeholder="Suggest a prompt" autocomplete="off"><button id="sugPGo">Add</button></div>
-          <div class="row"><input id="sugC" list="cityList" placeholder="Suggest a city" autocomplete="off"><button id="sugCGo">Add</button></div>
+          <div class="row"><input id="sugC" list="cityList" placeholder="Suggest any city" autocomplete="off"><button id="sugCGo">Add</button></div>
           <datalist id="cityList"></datalist>
           <button class="sm" id="sugView">View suggestions</button>
         </div>
@@ -752,16 +752,31 @@ const cityLabel=c=>c.n+(c.c?', '+c.c:'');
 const CITY_BY=Object.fromEntries(ALLC.map(c=>[cityLabel(c).toLowerCase(),c]));
 const normC=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\./g,'').replace(/\bsaint\b/g,'st').replace(/\bsainte\b/g,'ste').replace(/\bmount\b/g,'mt').replace(/\bfort\b/g,'ft').replace(/[^a-z0-9, ]/g,' ').replace(/\s+/g,' ').trim();
 function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+const US_ST={AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',CT:'Connecticut',DE:'Delaware',DC:'District of Columbia',FL:'Florida',GA:'Georgia',HI:'Hawaii',ID:'Idaho',IL:'Illinois',IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',ME:'Maine',MD:'Maryland',MA:'Massachusetts',MI:'Michigan',MN:'Minnesota',MS:'Mississippi',MO:'Missouri',MT:'Montana',NE:'Nebraska',NV:'Nevada',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico',NY:'New York',NC:'North Carolina',ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',RI:'Rhode Island',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',UT:'Utah',VT:'Vermont',VA:'Virginia',WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming'};
+const US_AB=Object.fromEntries(Object.entries(US_ST).map(([a,n])=>[n,a]));
 function findCity(t,map){
   const q=normC(t);if(!q)return null;const pref=map==='usa'?USA.concat(WORLD):WORLD.concat(USA);
-  const [nm,rest]=q.split(',').map(x=>(x||'').trim()),ok=c=>!rest||normC(c.c).startsWith(rest)||normC(cityLabel(c))===q;
-  const name=c=>normC(c.n);
-  const tryN=(n,r)=>pref.find(c=>name(c)===n&&(!r||normC(c.c).startsWith(r)))||null;
+  const [nm,rest]=q.split(',').map(x=>(x||'').trim());
+  const name=c=>normC(c.n),fits=(c,r)=>!r||normC(c.c).startsWith(r)||normC(US_ST[c.c]||'').startsWith(r);
+  const tryN=(n,r)=>pref.find(c=>name(c)===n&&fits(c,r))||null;
+  const exact=pref.find(c=>normC(cityLabel(c))===q);if(exact)return exact;
+  if(rest)return tryN(nm,rest);
   const w=nm.split(' ');let split=null;
-  for(let i=w.length-1;i>0&&!split;i--){const h=w.slice(0,i).join(' '),t=w.slice(i).join(' ');split=tryN(h,t)||(t==='city'?tryN(h):null)}
-  return pref.find(c=>normC(cityLabel(c))===q)||tryN(nm,rest)||tryN(nm)||split
-    ||pref.find(c=>name(c).startsWith(nm)&&nm.length>=3)
-    ||pref.find(c=>nm.length>=5&&lev(name(c),nm)<=(nm.length>=9?2:1))||null;
+  for(let i=w.length-1;i>0&&!split;i--){const h=w.slice(0,i).join(' '),tl=w.slice(i).join(' ');split=tryN(h,tl)||(tl==='city'?tryN(h):null)}
+  return tryN(nm)||split||pref.find(c=>nm.length>=5&&lev(name(c),nm)<=(nm.length>=9?2:1))||null;
+}
+/* Look up any city in the world (free Open-Meteo geocoder, no key) */
+async function geocodeCity(t){
+  const q=String(t||'').trim(),[nm,...r]=q.split(','),rest=normC(r.join(' '));
+  const res=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=10&language=en&format=json&name='+encodeURIComponent(nm.trim()));
+  if(!res.ok)throw new Error('lookup');const j=await res.json();
+  let list=(j.results||[]).filter(x=>isFinite(x.latitude)&&isFinite(x.longitude));
+  if(rest)list=list.filter(x=>[x.country,x.country_code,x.admin1,US_AB[x.admin1]].some(v=>v&&normC(v).startsWith(rest)));
+  if(!list.length)return null;
+  const best=list.find(x=>/^PPL/.test(x.feature_code||''))||list[0];
+  const us=best.country_code==='US',c=us?(US_AB[best.admin1]||best.admin1||'USA'):(best.country||best.country_code||'');
+  return {n:clean(best.name,40),c:clean(c,40),lat:+best.latitude,lng:+best.longitude,pop:+best.population||0,
+    wt:us&&best.admin1?best.name+', '+best.admin1:best.name};
 }
 
 /* ---------- Utilities ---------- */
@@ -854,7 +869,7 @@ function newHost(code){
 function pub(){
   const lim=+H.settings.saves;
   return {code:H.code,host:myId,phase:H.phase,round:H.round,total:H.settings.rounds,settings:H.settings,prompt:H.prompt,pwin:H.pwin,locs:H.locs,
-    ballot:H.phase==='pvote'||H.phase==='cvote'?H.ballot.map(b=>({id:b.id,text:b.text,src:b.src})):null,paused:H.paused,cwin:H.cwin,
+    ballot:H.phase==='pvote'||H.phase==='cvote'?H.ballot.map(b=>({id:b.id,text:b.text,src:b.src,wt:b.city?b.city.wt||wikiTitle(b.city):undefined})):null,paused:H.paused,cwin:H.cwin,
     sug:{p:H.sug.p.map(x=>({t:x.t,by:x.by,name:x.name})),c:H.sug.c.map(x=>({t:x.t,by:x.by,name:x.name}))},
     live:H.phase==='pvote'||H.phase==='cvote'?Object.fromEntries(H.pvotes):H.phase==='vote'?Object.fromEntries(H.votes):null,
     remain:H.deadline?Math.max(0,H.deadline-Date.now()):null,results:H.results,history:H.phase==='final'?H.history:null,
@@ -866,12 +881,13 @@ function sendTo(pid,m){if(pid===myId){onMsg(m);return}const c=conns.get(pid);try
 function sendAll(m){for(const p of H.players.values())sendTo(p.id,m)}
 function listPool(){const st=H.settings;let l=STD.filter((_,i)=>(st.std||[]).includes(i));l=l.concat(String(st.myprompts||'').split('\n').map(x=>clean(x,80)).filter(Boolean));return l.length?l:STD}
 function mapCities(st){return st.map==='usa'?USA.filter(c=>(st.uregions||[]).includes(c.r)):WORLD.filter(c=>(st.regions||[]).includes(c.r))}
-function cityPool(){const st=H.settings;let l=mapCities(st);for(const x of H.sug.c){const c=CITY_BY[x.t.toLowerCase()];if(c&&!l.includes(c))l.push(c)}return l.length?l:(st.map==='usa'?USA:WORLD)}
+const sugCity=x=>x.city||CITY_BY[x.t.toLowerCase()]||null;
+function cityPool(){const st=H.settings;let l=mapCities(st);for(const x of H.sug.c){const c=sugCity(x);if(c&&!l.includes(c))l.push(c)}return l.length?l:(st.map==='usa'?USA:WORLD)}
 function draw(bag,pool){if(!H[bag].length)H[bag]=shuffle(pool);return H[bag].pop()}
-const pickCity=()=>{const c=H.cq.length?H.cq.pop():draw('bagC',cityPool());return {n:c.n,c:c.c,lat:c.lat,lng:c.lng,small:c.small?1:0}};
+const pickCity=()=>{const c=H.cq.length?H.cq.pop():draw('bagC',cityPool());return {n:c.n,c:c.c,lat:c.lat,lng:c.lng,small:c.small?1:0,wt:wikiTitle(c)}};
 const active=()=>[...H.players.values()].filter(p=>p.on);
 function setTimer(ms,fn,grace=0){clearTimeout(H.timer);H.deadline=ms>0?Date.now()+ms:null;if(ms>0)H.timer=setTimeout(fn,ms+grace)}
-function startGame(){for(const p of H.players.values())p.score=0;H.history=[];H.round=0;H.bagP=[];H.bagC=[];H.saves=new Map();H.sugUsed=new Set();H.cq=shuffle(H.sug.c.map(x=>CITY_BY[x.t.toLowerCase()]).filter(Boolean));nextRound()}
+function startGame(){for(const p of H.players.values())p.score=0;H.history=[];H.round=0;H.bagP=[];H.bagC=[];H.saves=new Map();H.sugUsed=new Set();H.cq=shuffle(H.sug.c.map(sugCity).filter(Boolean));nextRound()}
 function nextRound(){
   H.round++;H.prompt='';H.pwin=0;H.cwin=0;H.paused=false;H.pauseLeft=0;H.pitches=new Map();H.pready=new Set();H.ballot=[];H.pvotes=new Map();
   H.subs=new Map();H.ready=new Set();H.locked=new Set();H.shots=new Map();H.extras=new Map();H.votes=new Map();H.items=[];H.results=null;
@@ -995,9 +1011,16 @@ function hostHandle(pid,m,conn){
     const who=H.players.get(pid),list=m.k==='c'?H.sug.c:H.sug.p;if(list.length>=40)return err('Suggestion list is full.');
     if(m.k!=='c'&&!H.settings.pp)return err('Prompt suggestions are off.');
     let t=clean(m.text,80);if(!t)return;
-    if(m.k==='c'){const c=findCity(t,H.settings.map);if(!c)return err('That city isn\'t on the list.');t=cityLabel(c)}
+    let city=null;
+    if(m.k==='c'){
+      const g=m.city&&typeof m.city==='object'?m.city:null;
+      if(g&&isFinite(+g.lat)&&isFinite(+g.lng)&&Math.abs(+g.lat)<=90&&Math.abs(+g.lng)<=180&&clean(g.n,40)){
+        city={n:clean(g.n,40),c:clean(g.c,40),lat:+g.lat,lng:+g.lng,small:(+g.pop||0)<400000?1:0,wt:clean(g.wt,80)||clean(g.n,40),custom:1};
+      }else city=findCity(t,H.settings.map);
+      if(!city)return err('Couldn\'t find that city.');t=cityLabel(city);
+    }
     if(list.some(x=>x.t.toLowerCase()===t.toLowerCase()))return err('Already suggested.');
-    list.push({t,by:pid,name:who.name});push();
+    list.push({t,by:pid,name:who.name,city});push();
   }else if(m.t==='unsug'&&H.phase==='lobby'){
     const list=m.k==='c'?H.sug.c:H.sug.p,i=+m.i,x=list[i];if(!x||(x.by!==pid&&pid!==myId))return;list.splice(i,1);push();
   }
@@ -1165,9 +1188,16 @@ function renderSug(){
   const row=(x,k,i)=>`<div>${esc(x.t)}<i>${esc(x.by===myId?'you':x.name)}</i>${x.by===myId||isHost?`<button data-us="${k}" data-i="${i}" title="Remove">✕</button>`:''}</div>`;
   $('#sugList').innerHTML=(tot?'':'<p class="mute">No suggestions yet.</p>')+(sg.p.length?`<div class="sgroup"><h4>PROMPTS</h4>${sg.p.map((x,i)=>row(x,'p',i)).join('')}</div>`:'')+(sg.c.length?`<div class="sgroup" style="margin-top:10px"><h4>CITIES</h4>${sg.c.map((x,i)=>row(x,'c',i)).join('')}</div>`:'');
 }
-function addSug(k){const el=$(k==='p'?'#sugP':'#sugC');let t=clean(el.value,80);if(!t)return;
-  if(k==='c'){const c=findCity(t,S&&S.settings.map);if(!c){toast('That city isn\'t on the list. Pick one from the dropdown.');return}t=cityLabel(c)}
-  send({t:'sug',k,text:t});el.value='';sfx.pop();plusOne(el.nextElementSibling)}
+async function addSug(k){const el=$(k==='p'?'#sugP':'#sugC'),btn=el.nextElementSibling;let t=clean(el.value,80);if(!t)return;
+  if(k==='p'){send({t:'sug',k,text:t});el.value='';sfx.pop();plusOne(btn);return}
+  const known=findCity(t,S&&S.settings.map);
+  if(known){send({t:'sug',k,text:cityLabel(known)});el.value='';sfx.pop();plusOne(btn);return}
+  btn.disabled=true;btn.textContent='…';
+  try{const c=await geocodeCity(t);
+    if(!c){toast('Couldn\'t find that city. Check the spelling, or add a country: "Perth, Scotland".');return}
+    send({t:'sug',k,text:cityLabel(c),city:c});el.value='';sfx.pop();plusOne(btn);toast('Added '+cityLabel(c),1800);
+  }catch(e){toast('City lookup failed. Check your connection and try again.')}
+  finally{btn.disabled=false;btn.textContent='Add'}}
 function plusOne(btn){const r=btn.getBoundingClientRect(),d=document.createElement('span');d.className='plus1';d.textContent='+1';d.style.left=(r.left+r.width/2)+'px';d.style.top=(r.top-4)+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),950)}
 $('#sugView').addEventListener('click',()=>{$('#sugModal').hidden=false});
 $('#sugClose').addEventListener('click',()=>{$('#sugModal').hidden=true});
@@ -1184,35 +1214,41 @@ let ballotKey='';
 const STATE_NAME={NY:'New York',CA:'California',IL:'Illinois',TX:'Texas',AZ:'Arizona',PA:'Pennsylvania',FL:'Florida',OH:'Ohio',NC:'North Carolina',IN:'Indiana',WA:'Washington',CO:'Colorado',OK:'Oklahoma',TN:'Tennessee',NV:'Nevada',MA:'Massachusetts',MI:'Michigan',OR:'Oregon',KY:'Kentucky',MD:'Maryland',WI:'Wisconsin',NM:'New Mexico',MO:'Missouri',GA:'Georgia',NE:'Nebraska',VA:'Virginia',MN:'Minnesota',KS:'Kansas',LA:'Louisiana',HI:'Hawaii',NJ:'New Jersey',AK:'Alaska',ID:'Idaho'};
 const WIKI_T={'San José':'San José, Costa Rica','Cartagena':'Cartagena, Colombia','San Juan':'San Juan, Puerto Rico','Queenstown':'Queenstown, New Zealand','Oaxaca':'Oaxaca City','Montréal':'Montreal','Santiago':'Santiago','Perth':'Perth','Panama City':'Panama City'};
 function wikiTitle(c){
+  if(c.wt)return c.wt;
   if(c.map==='usa'){if(c.n==='New York')return 'New York City';if(c.c==='DC')return 'Washington, D.C.';return c.n+', '+(STATE_NAME[c.c]||c.c)}
   if(c.c==='USA'){const u=USA.find(x=>x.n===c.n);if(u)return wikiTitle(u)}
   return WIKI_T[c.n]||c.n;
 }
 const PHOTO={};
-function cityPhoto(c){
-  const t=wikiTitle(c);if(PHOTO[t])return PHOTO[t];
-  return PHOTO[t]=(async()=>{
-    const k='ss-ph:'+t,hit=ls.get(k);if(hit)return hit==='-'?null:hit;
-    try{
-      const r=await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(t.replace(/ /g,'_')));
-      if(!r.ok){if(r.status===404)ls.set(k,'-');return null}
-      const j=await r.json();let u=null;
-      if(j&&j.type!=='disambiguation'){
-        const th=j.thumbnail&&j.thumbnail.source,or=j.originalimage&&j.originalimage.source,ow=(j.originalimage&&j.originalimage.width)||0;
-        u=or&&ow&&ow<=900?or:th&&/\/\d+px-/.test(th)?th.replace(/\/\d+px-/,'/800px-'):(or||th||null);
-        if(u&&(/\.svg/i.test(u)||!/^https:\/\/upload\.wikimedia\.org\//.test(u)))u=null;
-      }
-      ls.set(k,u||'-');return u;
-    }catch(e){delete PHOTO[t];return null}
-  })();
+/* One request for all cards. The Action API resolves redirects server-side (e.g. "Chicago, Illinois" -> "Chicago")
+   and allows cross-site use with origin=*. Results are cached per title. */
+async function cityPhotos(titles){
+  const out={},need=[];
+  for(const t of titles){if(t in PHOTO){out[t]=PHOTO[t];continue}const hit=ls.get('ss-ph3:'+t);if(hit){out[t]=PHOTO[t]=hit==='-'?null:hit}else need.push(t)}
+  if(!need.length)return out;
+  try{
+    const r=await fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=900&titles='+encodeURIComponent(need.join('|')));
+    if(!r.ok)return out;
+    const j=await r.json(),q=j.query||{},hop={};
+    for(const x of (q.normalized||[]).concat(q.redirects||[]))hop[x.from]=x.to;
+    const byTitle={};for(const pg of q.pages||[])byTitle[pg.title]=pg;
+    for(const t of need){
+      let cur=t,guard=0;while(hop[cur]&&guard++<5)cur=hop[cur];
+      const pg=byTitle[cur];let u=pg&&!pg.missing&&pg.thumbnail&&pg.thumbnail.source||null;
+      if(u&&(/\.svg/i.test(u)||!/^https:\/\/upload\.wikimedia\.org\//.test(u)))u=null;
+      out[t]=PHOTO[t]=u;ls.set('ss-ph3:'+t,u||'-');
+    }
+  }catch(e){}
+  return out;
 }
 function loadCityPhotos(){
-  for(const el of $$('#ballot .pcard.city')){
-    const label=el.querySelector('span:not(.ph)').textContent,c=CITY_BY[label.toLowerCase()];if(!c)continue;
-    cityPhoto(c).then(u=>{if(!u)return;const im=new Image();im.onload=()=>{const ph=el.querySelector('.ph');if(!ph||!el.isConnected)return;
-      ph.style.backgroundImage=`linear-gradient(rgba(7,5,26,.05) 25%,rgba(7,5,26,.85)),linear-gradient(135deg,rgba(255,106,61,.28),rgba(139,92,246,.38)),url("${u.replace(/"/g,'%22')}")`;
-      ph.classList.add('on');$('#photoCredit').hidden=false};im.src=u});
-  }
+  const cards=$$('#ballot .pcard.city').filter(el=>el.dataset.wt);if(!cards.length)return;
+  cityPhotos(cards.map(el=>el.dataset.wt)).then(map=>{
+    for(const el of cards){const u=map[el.dataset.wt];if(!u)continue;const im=new Image();
+      im.onload=()=>{const ph=el.querySelector('.ph');if(!ph||!el.isConnected)return;
+        ph.style.backgroundImage=`linear-gradient(rgba(7,5,26,.05) 25%,rgba(7,5,26,.85)),linear-gradient(135deg,rgba(255,106,61,.28),rgba(139,92,246,.38)),url("${u.replace(/"/g,'%22')}")`;
+        ph.classList.add('on');$('#photoCredit').hidden=false};im.src=u}
+  });
 }
 function skyArt(name){
   let h=2166136261;for(const ch of name)h=Math.imul(h^ch.charCodeAt(0),16777619);
@@ -1230,7 +1266,7 @@ function renderPVote(){
   const cv=S.phase==='cvote',l=myLoc();$('#qTitle').textContent=cv?'Vote for a city':'Vote for a prompt';
   $('#qRound').textContent=roundLabel()+(!cv&&S.settings.pac&&l&&!S.settings.mystery?' · '+placeName(l).toUpperCase():'');
   const b=S.ballot||[],key=S.phase+S.round+':'+b.map(x=>x.id).join();
-  if(key!==ballotKey){ballotKey=key;$('#ballot').innerHTML=b.map((x,i)=>`<button class="pcard ${x.src}" data-id="${esc(x.id)}" style="animation-delay:${i*80}ms,${i*0.35}s${x.src==='city'?`;background-image:linear-gradient(rgba(7,5,26,.1) 30%,rgba(7,5,26,.8)),url('${skyArt(x.text)}')`:''}">${x.src==='city'?'<span class="ph"></span>':''}<span>${esc(x.text)}</span><span style="display:flex;align-items:center;gap:8px"><em>${{player:'PLAYER',sug:'SUGGESTED',city:'CITY'}[x.src]||'GAME'}</em><span class="vstack" data-vs="${esc(x.id)}"></span></span></button>`).join('');$('#photoCredit').hidden=true;if(cv)loadCityPhotos()}
+  if(key!==ballotKey){ballotKey=key;$('#ballot').innerHTML=b.map((x,i)=>`<button class="pcard ${x.src}" data-id="${esc(x.id)}"${x.wt?` data-wt="${esc(x.wt)}"`:''} style="animation-delay:${i*80}ms,${i*0.35}s${x.src==='city'?`;background-image:linear-gradient(rgba(7,5,26,.1) 30%,rgba(7,5,26,.8)),url('${skyArt(x.text)}')`:''}">${x.src==='city'?'<span class="ph"></span>':''}<span>${esc(x.text)}</span><span style="display:flex;align-items:center;gap:8px"><em>${{player:'PLAYER',sug:'SUGGESTED',city:'CITY'}[x.src]||'GAME'}</em><span class="vstack" data-vs="${esc(x.id)}"></span></span></button>`).join('');$('#photoCredit').hidden=true;if(cv)loadCityPhotos()}
   for(const el of $$('#ballot .pcard'))el.classList.toggle('on',el.dataset.id===myPV);
   const n=onPlayers().filter(p=>p.pvoted).length;
   $('#pvStatus').textContent=(myPV?'Voted ✓':'Tap one')+` · ${n}/${onPlayers().length} voted`;
